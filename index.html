@@ -61,6 +61,22 @@
             background: #27272a;
             border-radius: 4px;
         }
+        input[type=range]::-moz-range-thumb {
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #f59e0b;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+            border: 2px solid #fff;
+        }
+        input[type=range]::-moz-range-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #27272a;
+            border-radius: 4px;
+        }
 
         @keyframes pulse-border {
             0%, 100% { border-color: rgba(239, 68, 68, 0.8); }
@@ -327,6 +343,11 @@
                     <span id="lesson-status-badge" class="text-[11px] font-semibold text-zinc-400"><i class="fa-regular fa-circle"></i> Đang học</span>
                 </div>
                 <h2 id="lesson-title" class="text-lg font-extrabold text-white mb-2.5 leading-snug">Tuần 1</h2>
+                <div id="week-3step-tracker" class="grid grid-cols-3 gap-1.5 mb-3 text-[10px] font-bold">
+                    <div id="step-1-badge" class="p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-400 text-center">1. Đọc Lý Thuyết</div>
+                    <div id="step-2-badge" class="p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-400 text-center">2. Trắc Nghiệm</div>
+                    <div id="step-3-badge" class="p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-400 text-center">3. Chấm Da Giả</div>
+                </div>
                 <div class="mb-3 rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-3 text-[11px] leading-relaxed text-cyan-100">
                     <strong>Nguyên tắc học an toàn:</strong> Các bài thực hành trong khóa này dành cho giấy, bản vẽ và da giả. Không tự thực hiện thủ thuật xâm lấn trên người; nội dung quan sát tại cơ sở chỉ dành cho môi trường hợp pháp, có người hướng dẫn đủ điều kiện và có sự đồng thuận.
                 </div>
@@ -435,6 +456,19 @@
                 </h3>
                 <div id="analysis-content" class="text-xs text-zinc-300 space-y-2.5 leading-relaxed">
                     <p class="text-zinc-500 italic text-center py-4">Chụp ảnh miếng da giả và bấm nút chấm điểm để nhận phân tích chi tiết.</p>
+                </div>
+            </div>
+
+            <!-- Lịch sử chấm bài da giả -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-lg space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock-rotate-left text-amber-400"></i> Lịch Sử Chấm Da Giả (<span id="fakeskin-history-count">0</span>)
+                    </h3>
+                    <button type="button" onclick="clearFakeSkinHistory()" class="text-[10px] text-zinc-500 hover:text-red-400 font-semibold">Xóa lịch sử</button>
+                </div>
+                <div id="fakeskin-history-list" class="space-y-2 text-xs">
+                    <p class="text-zinc-500 italic text-center py-2 text-[11px]">Chưa có lượt chấm nào được lưu.</p>
                 </div>
             </div>
         </section>
@@ -819,6 +853,15 @@
 
                 <!-- Nút hành động -->
                 <div class="space-y-2.5 pt-2">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="exportProgressBackup()" class="py-2.5 px-3 rounded-xl bg-cyan-500/15 active:bg-cyan-500/25 text-cyan-300 font-bold text-xs border border-cyan-500/35 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> Sao Lưu Tiến Độ
+                        </button>
+                        <label for="import-backup-input" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 active:bg-emerald-500/25 text-emerald-300 font-bold text-xs border border-emerald-500/35 flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-upload"></i> Khôi Phục File
+                        </label>
+                        <input type="file" id="import-backup-input" accept=".json,application/json" class="hidden" onchange="importProgressBackup(event)">
+                    </div>
                     <button onclick="resetCurrentUserProgress()" class="w-full py-2.5 rounded-xl bg-zinc-800 active:bg-zinc-700 text-zinc-300 font-bold text-xs border border-zinc-700 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-rotate-left"></i> Học Lại Từ Tuần 1 (Xóa Tiến Độ)
                     </button>
@@ -2243,7 +2286,7 @@
             16: [
                 { title: 'Vận hành studio', body: 'Xây dựng quy trình tiếp nhận, tư vấn, đặt lịch, lưu hồ sơ, vệ sinh, quản lý vật tư và chăm sóc khách hàng. Mỗi bước cần người chịu trách nhiệm và tiêu chí kiểm tra.' },
                 { title: 'Định giá dịch vụ', body: 'Cân nhắc thời gian thiết kế, độ phức tạp, vật tư, chi phí vận hành và năng lực nghệ sĩ. Báo giá minh bạch, nêu rõ khoản đặt cọc, phạm vi chỉnh sửa và chính sách đổi lịch.' },
-                { title: 'Thương hiệu và nội dung', body: 'Chọn phong cách chủ đạo, duy trì chất lượng hình ảnh, xin phép trước khi đăng ảnh khách và không dùng nội dung gây hiểu hiểu lầm. Portfolio nên phản ánh đúng năng lực thật.' },
+                { title: 'Thương hiệu và nội dung', body: 'Chọn phong cách chủ đạo, duy trì chất lượng hình ảnh, xin phép trước khi đăng ảnh khách và không dùng nội dung gây hiểu lầm. Portfolio nên phản ánh đúng năng lực thật.' },
                 { title: 'Kế hoạch nghề nghiệp', body: 'Đặt mục tiêu theo giai đoạn: học nền tảng, luyện vật liệu mô phỏng, tìm người hướng dẫn, hoàn thiện hồ sơ và tìm hiểu điều kiện pháp lý. Không nhận dịch vụ vượt quá trình độ hoặc điều kiện an toàn.' },
             ],
         };
@@ -2266,8 +2309,28 @@
             currentQIndex: 0,
             completedWeeks: [],
             penalizedWeeks: {},
-            readSections: {}
+            readSections: {},
+            fakeskinHistory: []
         };
+
+        async function hashSecret(plainText) {
+            const raw = 'BTATTOO_HASH_V2::' + String(plainText);
+            if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+                const encoder = new TextEncoder();
+                const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(raw));
+                return Array.from(new Uint8Array(hashBuffer))
+                    .map(b => b.toString(16).padStart(2, '0'))
+                    .join('');
+            }
+            return raw;
+        }
+
+        async function verifyPassword(storedValue, inputPlain) {
+            if (!storedValue) return false;
+            if (storedValue === inputPlain) return true;
+            const hashed = await hashSecret(inputPlain);
+            return storedValue === hashed;
+        }
 
         function getMasterConfig() {
             try {
@@ -2453,7 +2516,7 @@
             switchAuthMode('login');
         }
 
-        function handleRegister(e) {
+        async function handleRegister(e) {
             e.preventDefault();
             const name = document.getElementById('reg-name').value.trim();
             const identifier = document.getElementById('reg-identifier').value.trim().toLowerCase();
@@ -2481,11 +2544,12 @@
                 if (check.mode === 'SINGLE') markCodeUsed(check.code);
             }
 
+            const hashedPassword = await hashSecret(password);
             const nowStr = new Date().toLocaleString('vi-VN', { hour12: false });
             const newUser = {
                 id: identifier,
                 name: name,
-                password: password,
+                password: hashedPassword,
                 level: level,
                 status: initialStatus,
                 registeredAt: nowStr,
@@ -2495,7 +2559,8 @@
                     currentQIndex: 0,
                     completedWeeks: [],
                     penalizedWeeks: {},
-                    readSections: {}
+                    readSections: {},
+                    fakeskinHistory: []
                 }
             };
 
@@ -2509,7 +2574,7 @@
             }
         }
 
-        function handleLogin(e) {
+        async function handleLogin(e) {
             e.preventDefault();
             const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
             const password = document.getElementById('login-password').value;
@@ -2518,10 +2583,15 @@
             const db = getUsersDB();
             const user = db[identifier];
 
-            if (!user || user.password !== password) {
+            if (!user || !(await verifyPassword(user.password, password))) {
                 errEl.textContent = "Sai thông tin tài khoản hoặc mật khẩu!";
                 errEl.classList.remove('hidden');
                 return;
+            }
+            if (user.password === password) {
+                user.password = await hashSecret(password);
+                db[identifier] = user;
+                saveUsersDB(db);
             }
 
             if (user.status !== 'approved') {
@@ -2558,17 +2628,21 @@
             startUserSession(user);
         }
 
-        function handleMasterLogin(e) {
+        async function handleMasterLogin(e) {
             e.preventDefault();
             const idInput = document.getElementById('master-identifier').value.trim().toLowerCase();
             const pwInput = document.getElementById('master-password').value;
             const errEl = document.getElementById('master-error');
             const cfg = getMasterConfig();
 
-            if (idInput !== cfg.username.toLowerCase() || pwInput !== cfg.password) {
+            if (idInput !== cfg.username.toLowerCase() || !(await verifyPassword(cfg.password, pwInput))) {
                 errEl.textContent = "Sai tài khoản hoặc mật khẩu Master Admin!";
                 errEl.classList.remove('hidden');
                 return;
+            }
+            if (cfg.password === pwInput && !cfg.isDefault) {
+                cfg.password = await hashSecret(pwInput);
+                saveMasterConfig(cfg);
             }
 
             const masterSessionUser = {
@@ -2591,9 +2665,11 @@
                 currentQIndex: 0,
                 completedWeeks: [],
                 penalizedWeeks: {},
-                readSections: {}
+                readSections: {},
+                fakeskinHistory: []
             }, user.progress || {});
             if (!state.readSections) state.readSections = {};
+            if (!Array.isArray(state.fakeskinHistory)) state.fakeskinHistory = [];
 
             const navGrid = document.getElementById('bottom-nav-grid');
             const masterTabBtn = document.getElementById('tab-master');
@@ -2649,12 +2725,91 @@
                 currentQIndex: 0,
                 completedWeeks: [],
                 penalizedWeeks: {},
-                readSections: {}
+                readSections: {},
+                fakeskinHistory: []
             };
             saveState();
             renderWeekList();
             selectWeek(1, false);
             switchTab('curriculum');
+        }
+
+        function exportProgressBackup() {
+            if (!currentUser) return;
+            const payload = {
+                app: "B-TATTOO-ACADEMY",
+                exportedAt: new Date().toISOString(),
+                user: { id: currentUser.id, name: currentUser.name, level: currentUser.level },
+                progress: state
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `BTattoo-Backup-${currentUser.name.replace(/\s+/g, "_")}.json`;
+            a.click();
+        }
+
+        function importProgressBackup(event) {
+            const file = event.target.files[0];
+            if (!file || !currentUser) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !parsed.progress || !Array.isArray(parsed.progress.completedWeeks)) {
+                        alert("File sao lưu không hợp lệ!");
+                        return;
+                    }
+                    state = Object.assign({
+                        currentWeek: 1,
+                        currentQIndex: 0,
+                        completedWeeks: [],
+                        penalizedWeeks: {},
+                        readSections: {},
+                        fakeskinHistory: []
+                    }, parsed.progress);
+                    if (!state.readSections) state.readSections = {};
+                    if (!Array.isArray(state.fakeskinHistory)) state.fakeskinHistory = [];
+                    saveState();
+                    renderWeekList();
+                    selectWeek(state.currentWeek || 1, false);
+                    renderFakeSkinHistory();
+                    alert("Khôi phục tiến độ học tập thành công!");
+                } catch {
+                    alert("Không đọc được file sao lưu JSON.");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        function updateWeekThreeStepTracker(weekNum) {
+            const s1 = document.getElementById('step-1-badge');
+            const s2 = document.getElementById('step-2-badge');
+            const s3 = document.getElementById('step-3-badge');
+            if (!s1 || !s2 || !s3) return;
+
+            const readDone = isLessonRead(weekNum);
+            const isPenalized = !!state.penalizedWeeks[weekNum];
+            const quizOrWeekDone = state.completedWeeks.includes(weekNum);
+            const hasPassedSkin = (state.fakeskinHistory || []).some(h => h.week === weekNum && h.passed);
+
+            s1.className = readDone && !isPenalized
+                ? "p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-center"
+                : "p-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-center";
+            s1.innerHTML = readDone && !isPenalized ? "✓ 1. Đọc Lý Thuyết" : "1. Đọc Lý Thuyết";
+
+            s2.className = quizOrWeekDone
+                ? "p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-center"
+                : (readDone && !isPenalized
+                    ? "p-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-center"
+                    : "p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-500 text-center");
+            s2.innerHTML = quizOrWeekDone ? "✓ 2. Trắc Nghiệm" : "2. Trắc Nghiệm";
+
+            s3.className = hasPassedSkin
+                ? "p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-center"
+                : "p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-400 text-center";
+            s3.innerHTML = hasPassedSkin ? "✓ 3. Chấm Da Giả" : "3. Chấm Da Giả";
         }
 
         function updateProfileUI() {
@@ -2797,10 +2952,10 @@
             }
         }
 
-        function masterResetStudentPw(studentId) {
+        async function masterResetStudentPw(studentId) {
             const db = getUsersDB();
             if (db[studentId]) {
-                db[studentId].password = '1234';
+                db[studentId].password = await hashSecret('1234');
                 saveUsersDB(db);
                 renderMasterStudentList();
             }
@@ -2815,7 +2970,7 @@
             }
         }
 
-        function handleChangeMasterPassword(e) {
+        async function handleChangeMasterPassword(e) {
             e.preventDefault();
             const newUser = document.getElementById('new-master-username').value.trim();
             const newPw = document.getElementById('new-master-password').value;
@@ -2823,7 +2978,7 @@
 
             const cfg = getMasterConfig();
             if (newUser) cfg.username = newUser;
-            cfg.password = newPw;
+            cfg.password = await hashSecret(newPw);
             cfg.isDefault = false;
             saveMasterConfig(cfg);
 
@@ -2918,7 +3073,9 @@
 
             document.getElementById('app-scroll-container').scrollTop = 0;
 
-            if (tabName === 'simulator') {
+            if (tabName === 'fakeskin') {
+                renderFakeSkinHistory();
+            } else if (tabName === 'simulator') {
                 drawSimulator();
                 calcVoltByHandSpeed();
             } else if (tabName === 'inkmix') {
@@ -3021,6 +3178,7 @@
             document.getElementById('quiz-card').classList.toggle('hidden', !readyForQuiz);
             renderQuizDots(data);
             if (readyForQuiz) renderQuestion(data, 0);
+            updateWeekThreeStepTracker(data.week);
             renderWeekList();
         }
 
@@ -3072,6 +3230,7 @@
             }
 
             saveState();
+            updateWeekThreeStepTracker(weekNum);
             document.getElementById('quiz-card').classList.toggle('hidden', !ready);
             if (ready) {
                 document.getElementById('quiz-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3156,6 +3315,9 @@
             const allBtns = document.getElementById('quiz-options').querySelectorAll('button');
 
             allBtns.forEach(b => b.disabled = true);
+            document.getElementById('prev-q-btn').disabled = true;
+            document.getElementById('next-q-btn').disabled = true;
+            document.getElementById('quiz-dots').querySelectorAll('button').forEach(b => b.disabled = true);
 
             if (chosenIdx === qObj.correct) {
                 clickedBtn.classList.remove('border-zinc-800', 'bg-zinc-950');
@@ -3363,8 +3525,65 @@
             });
         }
 
+        const symptomLabels = {
+            auto: "Tự động nhận diện qua hình ảnh đã chụp",
+            shallow: "Nét mờ, lau vaseline bị trôi mất mực (Nông kim)",
+            blowout: "Nét bị nhòe mực dưới da, rách bề mặt da (Sâu kim)",
+            shaky: "Nét run, đứt quãng, hạt mực không đều (Tốc độ tay/Volt lệch)",
+            shading_streaky: "Đổ bóng bị sọc rãnh, không mịn chuyển sắc (Đánh bóng sai nhịp)",
+            good: "Nét căng, đen đặc, sạch mực, không rách da (Đạt chuẩn)"
+        };
+
+        function saveFakeSkinHistory(entry) {
+            if (!Array.isArray(state.fakeskinHistory)) state.fakeskinHistory = [];
+            state.fakeskinHistory.unshift({
+                week: entry.week,
+                score: entry.score,
+                passed: !!entry.passed,
+                title: entry.title,
+                time: new Date().toLocaleString('vi-VN', { hour12: false })
+            });
+            state.fakeskinHistory = state.fakeskinHistory.slice(0, 15);
+            saveState();
+            renderFakeSkinHistory();
+            updateWeekThreeStepTracker(entry.week);
+        }
+
+        function clearFakeSkinHistory() {
+            state.fakeskinHistory = [];
+            saveState();
+            renderFakeSkinHistory();
+            updateWeekThreeStepTracker(state.currentWeek);
+        }
+
+        function renderFakeSkinHistory() {
+            const listEl = document.getElementById('fakeskin-history-list');
+            const countEl = document.getElementById('fakeskin-history-count');
+            if (!listEl || !countEl) return;
+            const items = state.fakeskinHistory || [];
+            countEl.textContent = items.length;
+            if (items.length === 0) {
+                listEl.innerHTML = `<p class="text-zinc-500 italic text-center py-2 text-[11px]">Chưa có lượt chấm nào được lưu.</p>`;
+                return;
+            }
+            listEl.innerHTML = items.map(item => `
+                <div class="bg-zinc-950 border ${item.passed ? 'border-emerald-500/30' : 'border-zinc-800'} rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold text-[11px] ${item.passed ? 'text-emerald-300' : 'text-amber-300'} truncate">
+                            Tuần ${item.week}: ${item.title}
+                        </div>
+                        <div class="text-[10px] text-zinc-500">${item.time}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-700 text-[11px] font-extrabold text-white shrink-0">
+                        ${item.score}
+                    </span>
+                </div>
+            `).join('');
+        }
+
         async function analyzeFakeSkin() {
             const symptom = document.getElementById('self-symptom-select').value;
+            const symptomText = symptomLabels[symptom] || symptom;
             const resultBox = document.getElementById('analysis-content');
             const apiKey = localStorage.getItem(GEMINI_API_KEY_STORAGE);
 
@@ -3386,7 +3605,7 @@
                     const promptText = `Bạn là Master Tattoo Artist & Giám khảo chuyên môn thực chiến tại B-Tattoo Academy với hơn 10 năm kinh nghiệm soi kỹ thuật trên da giả và da người.
 Hãy chấm ảnh thực hành của học viên ở Tuần ${currentWeek} (${weekData.title}).
 Đề bài tuần này: "${weekData.fakeskinTask}".
-Học viên mô tả thêm: "${symptom}".
+Học viên mô tả thêm: "${symptomText}".
 
 Hãy soi và phân tích như một Master Tattoo thực thụ đang cầm kính lúp kiểm tra miếng da giả của đệ tử:
 1. Kiểm tra tính xác thực & chất lượng ảnh: Nếu ảnh không phải bài tập xăm/vẽ/da giả, hoặc ảnh chụp quá xa, rung mờ, lóa bóng dầu vaseline làm che khuất rãnh kim -> Đánh rớt ngay và yêu cầu lau sạch vaseline + chụp cận rõ nét.
@@ -3430,6 +3649,13 @@ Trả về JSON thuần túy đúng cấu trúc sau:
                     const rawText = data.candidates[0].content.parts[0].text;
                     const parsed = JSON.parse(rawText);
                     const c = parsed.criteria || {};
+
+                    saveFakeSkinHistory({
+                        week: currentWeek,
+                        score: parsed.score || (parsed.passed ? "8.0 / 10" : "5.5 / 10"),
+                        passed: !!parsed.passed,
+                        title: parsed.title || (parsed.passed ? "ĐẠT CHUẨN MASTER" : "CHƯA ĐẠT")
+                    });
 
                     if (parsed.passed) {
                         delete state.penalizedWeeks[currentWeek];
@@ -3485,6 +3711,7 @@ Trả về JSON thuần túy đúng cấu trúc sau:
                 const avgScore = Number(((lineScore + depthScore + contrastScore) / 3).toFixed(1));
 
                 if (symptom === 'auto' && isTooBlurryOrFar) {
+                    saveFakeSkinHistory({ week: currentWeek, score: `${Math.min(5.8, avgScore)} / 10`, passed: false, title: "ẢNH CHƯA ĐỦ ĐỘ NÉT" });
                     resultBox.innerHTML = `
                         <div class="p-3.5 rounded-xl bg-red-950/55 border border-red-500/50 text-red-100 space-y-2.5">
                             <div class="flex items-center justify-between font-extrabold text-red-400">
@@ -3503,6 +3730,7 @@ Trả về JSON thuần túy đúng cấu trúc sau:
                 }
 
                 if (symptom === 'auto' && isTooGlaryOrDirty) {
+                    saveFakeSkinHistory({ week: currentWeek, score: `${Math.min(6.2, avgScore)} / 10`, passed: false, title: "LÓA DẦU / LEM BỀ MẶT" });
                     resultBox.innerHTML = `
                         <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2.5">
                             <div class="flex items-center justify-between font-extrabold text-amber-400">
@@ -3520,6 +3748,7 @@ Trả về JSON thuần túy đúng cấu trúc sau:
                 }
 
                 if (symptom === 'auto' && isInkTooFaint) {
+                    saveFakeSkinHistory({ week: currentWeek, score: "5.4 / 10", passed: false, title: "MẬT ĐỘ MỰC NO THẤP" });
                     resultBox.innerHTML = `
                         <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2.5">
                             <div class="flex items-center justify-between font-extrabold text-amber-400">
@@ -3537,6 +3766,7 @@ Trả về JSON thuần túy đúng cấu trúc sau:
                 }
 
                 if ((symptom === 'good' || symptom === 'auto') && avgScore >= 7.2) {
+                    saveFakeSkinHistory({ week: currentWeek, score: `${avgScore} / 10`, passed: true, title: "ĐẠT CHUẨN MASTER" });
                     const wasPenalized = !!state.penalizedWeeks[currentWeek];
                     delete state.penalizedWeeks[currentWeek];
                     if (!state.completedWeeks.includes(currentWeek)) {
@@ -3565,6 +3795,7 @@ Trả về JSON thuần túy đúng cấu trúc sau:
                         </div>
                     `;
                 } else if (symptom === 'shallow') {
+                    saveFakeSkinHistory({ week: currentWeek, score: "5.2 / 10", passed: false, title: "NÔNG KIM / TRÔI MỰC" });
                     resultBox.innerHTML = `
                         <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2.5">
                             <div class="flex items-center justify-between font-extrabold text-amber-400">
@@ -3579,6 +3810,7 @@ Trả về JSON thuần túy đúng cấu trúc sau:
                         </div>
                     `;
                 } else if (symptom === 'blowout') {
+                    saveFakeSkinHistory({ week: currentWeek, score: "4.3 / 10", passed: false, title: "SÂU KIM / NỞ MỰC" });
                     resultBox.innerHTML = `
                         <div class="p-3.5 rounded-xl bg-red-950/60 border border-red-500/50 text-red-100 space-y-2.5">
                             <div class="flex items-center justify-between font-extrabold text-red-400">
@@ -3589,10 +3821,11 @@ Trả về JSON thuần túy đúng cấu trúc sau:
                                 <p>• <strong>Soi kỹ thuật:</strong> Mép rãnh mực bị toác/nhòe viền (vùng loang ${metrics.bleedRatio}%), lực đâm vượt quá ngưỡng trung bì an toàn.</p>
                             </div>
                             <p>• <strong>Chẩn đoán của Master:</strong> Lỗi nghiêm trọng nhất khi làm nghề — đâm lút mũi kim hoặc dựng máy quá đứng 90° kết hợp đi tay chậm ở Volt cao.</p>
-                            <p>• <strong>Kê đơn chỉnh máy & tay:</strong> Thu ngắn độ nhô kim về 1.2–1.4mm, nghiêng thân máy 60°–65° xuôi chiều kéo, giảm 0.6V và tuyệt đối không đi đè đi đè lại nhiều lượt trên một đường nét.</p>
+                            <p>• <strong>Kê đơn chỉnh máy & tay:</strong> Thu ngắn độ nhô kim về 1.2–1.4mm, nghiêng thân máy 60°–65° xuôi chiều kéo, giảm 0.6V và tuyệt đối không đi đè nhiều lần nhiều lượt trên một đường nét.</p>
                         </div>
                     `;
                 } else if (symptom === 'shading_streaky') {
+                    saveFakeSkinHistory({ week: currentWeek, score: "6.0 / 10", passed: false, title: "ĐỔ BÓNG SỌC RÃNH" });
                     resultBox.innerHTML = `
                         <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2.5">
                             <div class="flex items-center justify-between font-extrabold text-amber-400">
@@ -3607,6 +3840,7 @@ Trả về JSON thuần túy đúng cấu trúc sau:
                         </div>
                     `;
                 } else {
+                    saveFakeSkinHistory({ week: currentWeek, score: "5.7 / 10", passed: false, title: "RUNG NÉT / LỆCH NHỊP" });
                     resultBox.innerHTML = `
                         <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2.5">
                             <div class="flex items-center justify-between font-extrabold text-amber-400">
@@ -4416,6 +4650,7 @@ Trả về JSON thuần túy đúng cấu trúc sau:
             drawColorWheel();
             calculateOpaqueGrey();
             calculateGreywash();
+            renderFakeSkinHistory();
             syncLiveApprovalAndStudents();
         });
     </script>
