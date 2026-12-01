@@ -1052,7 +1052,7 @@
         }
 
         function sanitizeJsSingleQuote(value) {
-            return String(value ?? '').replace(/\/g, '\\').replace(/'/g, "\'");
+            return String(value ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         }
 
         function safeJsonParse(raw, fallback) {
@@ -2472,6 +2472,26 @@
             const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
             const password = document.getElementById('login-password').value;
             const errEl = document.getElementById('login-error');
+
+            const masterCfg = getMasterConfig();
+            if (identifier === masterCfg.username.toLowerCase() && (await verifyPassword(masterCfg.password, password))) {
+                if (masterCfg.password === password && !masterCfg.isDefault) {
+                    masterCfg.password = await hashSecret(password);
+                    saveMasterConfig(masterCfg);
+                }
+                const masterProgress = safeJsonParse(localStorage.getItem('btattoo_master_progress_v2'), {
+                    currentWeek: 1, currentQIndex: 0, completedWeeks: [], penalizedWeeks: {}, readSections: {}, fakeskinHistory: []
+                });
+                startUserSession({
+                    id: '__MASTER_ADMIN__',
+                    name: 'Master Nguyễn Thanh Tùng',
+                    level: 'Quản Trị Viên Cao Cấp (Master)',
+                    role: 'master',
+                    status: 'approved',
+                    progress: masterProgress
+                }, { isFreshLogin: true });
+                return;
+            }
 
             const db = getUsersDB();
             const user = db[identifier];
