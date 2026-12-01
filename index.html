@@ -257,19 +257,19 @@
         <!-- TAB 1: KHÓA HỌC & TRẮC NGHIỆM -->
         <section id="view-curriculum" class="tab-view space-y-4 max-w-xl mx-auto">
             
-            <!-- Thanh hiển thị Tuần học hiện tại (Tự động đổi bài theo tiến độ) -->
+            <!-- Thanh chọn Tuần học (Bấm để mở/đổi giữa các tuần) -->
             <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 shadow-lg">
-                <div class="w-full flex items-center justify-between text-left">
+                <button type="button" onclick="toggleWeekDrawer()" class="w-full flex items-center justify-between text-left gap-2 active:opacity-80 transition">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span id="current-week-pill" class="px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 text-xs font-extrabold shrink-0">Tuần 1</span>
                         <span id="current-week-short-title" class="text-sm font-bold text-white truncate">Giới thiệu ngành & nguyên lý xăm</span>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0 ml-2 px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-                        <i class="fa-solid fa-wand-magic-sparkles text-[10px] text-emerald-400"></i>
-                        <span class="text-[10px] text-emerald-300 font-bold">Tự động chuyển bài</span>
+                    <div class="flex items-center gap-1.5 shrink-0 ml-2 px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200">
+                        <span class="text-[10px] font-bold">Chọn tuần</span>
+                        <i id="drawer-chevron" class="fa-solid fa-chevron-down text-[10px] text-amber-400 transition-transform duration-200"></i>
                     </div>
-                </div>
-                <div id="week-drawer-list" class="hidden"></div>
+                </button>
+                <div id="week-drawer-list" class="hidden mt-3 pt-3 border-t border-zinc-800/80 space-y-1.5 max-h-64 overflow-y-auto"></div>
             </div>
 
             <!-- Banner Cảnh Báo Phạt Đọc Lại Bài -->
@@ -2952,7 +2952,7 @@
 
                 if (isLastQuestion) {
                     const nextLabel = nextWeek
-                        ? `Hoàn thành hết câu hỏi Tuần ${weekNum}! Hệ thống đang tự động chuyển sang bài tập <strong>Tuần ${nextWeek}</strong>...`
+                        ? `Hoàn thành hết câu hỏi Tuần ${weekNum}! Đã mở khóa bài tập <strong>Tuần ${nextWeek}</strong>.`
                         : `Xuất sắc! Bạn đã hoàn thành toàn bộ chương trình 16 tuần.`;
 
                     feedbackDiv.className = "mt-3.5 p-3 rounded-xl text-xs bg-emerald-950/80 border border-emerald-400 text-emerald-100 leading-relaxed";
@@ -2975,7 +2975,7 @@
                 } else {
                     const nextQ = qIdx + 1;
                     feedbackDiv.className = "mt-3.5 p-3 rounded-xl text-xs bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 leading-relaxed";
-                    feedbackDiv.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-400"></i> Chính xác!</strong> ${qObj.explain} <span class="block mt-1 text-amber-300 font-semibold"><i class="fa-solid fa-angles-right mr-1"></i>Tự động chuyển sang Câu ${nextQ + 1}...</span>`;
+                    feedbackDiv.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-400"></i> Chính xác!</strong> ${qObj.explain}`;
                     feedbackDiv.classList.remove('hidden');
 
                     autoAdvanceTimer = setTimeout(() => {
