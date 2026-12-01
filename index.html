@@ -288,6 +288,38 @@
                 </button>
             </div>
 
+            <!-- Thanh Cẩm Nang Dụng Cụ, Kim & Vật Tư (1 dòng phía trên Tuần 1) -->
+            <div class="bg-zinc-900 border border-amber-500/35 rounded-2xl p-2.5 shadow-lg">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 shrink-0 px-1.5 flex items-center gap-1">
+                        <i class="fa-solid fa-toolbox"></i> Dụng cụ:
+                    </span>
+                    <button type="button" onclick="openGearDrawer('needles')" id="gear-btn-needles" class="gear-pill px-2.5 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-bold text-zinc-200 shrink-0 flex items-center gap-1 transition">
+                        <i class="fa-solid fa-syringe text-amber-400"></i> Các loại kim
+                    </button>
+                    <button type="button" onclick="openGearDrawer('solutions')" id="gear-btn-solutions" class="gear-pill px-2.5 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-bold text-zinc-200 shrink-0 flex items-center gap-1 transition">
+                        <i class="fa-solid fa-flask text-cyan-400"></i> Nước pha
+                    </button>
+                    <button type="button" onclick="openGearDrawer('scan_vaseline')" id="gear-btn-scan_vaseline" class="gear-pill px-2.5 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-bold text-zinc-200 shrink-0 flex items-center gap-1 transition">
+                        <i class="fa-solid fa-jar text-purple-400"></i> Gel Scan & Vaseline
+                    </button>
+                    <button type="button" onclick="openGearDrawer('other_tools')" id="gear-btn-other_tools" class="gear-pill px-2.5 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-bold text-zinc-200 shrink-0 flex items-center gap-1 transition">
+                        <i class="fa-solid fa-screwdriver-wrench text-emerald-400"></i> Dụng cụ khác
+                    </button>
+                </div>
+
+                <!-- Ngăn nội dung chi tiết dụng cụ mở rộng ngay bên dưới -->
+                <div id="gear-drawer-panel" class="hidden mt-2.5 pt-2.5 border-t border-zinc-800/90 text-xs text-zinc-300 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span id="gear-drawer-title" class="font-extrabold text-amber-400 text-xs"></span>
+                        <button type="button" onclick="closeGearDrawer()" class="px-2 py-0.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white text-[10px] font-bold">
+                            Đóng <i class="fa-solid fa-xmark ml-0.5"></i>
+                        </button>
+                    </div>
+                    <div id="gear-drawer-body" class="space-y-2 max-h-80 overflow-y-auto pr-0.5"></div>
+                </div>
+            </div>
+
             <!-- Nội Dung Lý Thuyết Tuần Đang Chọn -->
             <div id="lesson-card" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-lg">
                 <div class="flex items-center justify-between gap-2 mb-2">
@@ -408,11 +440,11 @@
         </section>
 
         <!-- TAB 3: MÔ PHỎNG & CÔNG CỤ TATTOO -->
-        <section id="view-simulator" class="tab-view hidden space-y-3.5 max-w-xl mx-auto">
+        <section id="view-simulator" class="tab-view hidden space-y-3 max-w-xl mx-auto">
             
             <!-- Kịch bản mẫu chạm nhanh -->
             <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block mb-2">Chọn nhanh kịch bản thực hành:</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block mb-2">Chọn nhanh bài mô phỏng:</span>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="applySimPreset('line_standard')" class="p-2 rounded-xl bg-zinc-950 active:bg-zinc-800 border border-zinc-800 text-left">
                         <div class="text-xs font-bold text-amber-400">1. Đi nét chuẩn</div>
@@ -424,20 +456,20 @@
                     </button>
                     <button onclick="applySimPreset('whip_shading')" class="p-2 rounded-xl bg-zinc-950 active:bg-zinc-800 border border-zinc-800 text-left">
                         <div class="text-xs font-bold text-purple-400">3. Đánh bóng hạt</div>
-                        <div class="text-[10px] text-zinc-400">9RM • Vẩy hạt • 6.5V</div>
+                        <div class="text-[10px] text-zinc-400">9RM • Vẩy hạt • 6.4V</div>
                     </button>
                     <button onclick="applySimPreset('blowout_demo')" class="p-2 rounded-xl bg-zinc-950 active:bg-zinc-800 border border-red-900/40 text-left">
                         <div class="text-xs font-bold text-red-400">4. Lỗi nở mực (Blowout)</div>
-                        <div class="text-[10px] text-zinc-400">Đâm quá sâu 2.8mm</div>
+                        <div class="text-[10px] text-zinc-400">Đâm sâu 2.8mm • 9.6V</div>
                     </button>
                 </div>
             </div>
 
-            <!-- Canvas mô phỏng mặt cắt da -->
+            <!-- Canvas mô phỏng mặt cắt da rút gọn -->
             <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 shadow-lg">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-bold text-white flex items-center gap-1.5">
-                        <i class="fa-solid fa-layer-group text-amber-500"></i> Mặt Cắt Da Trực Quan
+                        <i class="fa-solid fa-layer-group text-amber-500"></i> Mặt Cắt Da & Kim
                     </span>
                     <span id="sim-status-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
                         Chuẩn Trung Bì
@@ -445,7 +477,7 @@
                 </div>
 
                 <div class="relative rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950">
-                    <canvas id="tattooCanvas" width="760" height="310" class="w-full h-auto block"></canvas>
+                    <canvas id="tattooCanvas" width="760" height="270" class="w-full h-auto block"></canvas>
                     
                     <div class="bg-zinc-900/95 border-t border-zinc-800 px-3 py-1.5 flex items-center justify-between text-[10px] font-semibold">
                         <span class="text-amber-400"><i class="fa-solid fa-pen-nib mr-1"></i><span id="hud-needle">7RL</span></span>
@@ -455,80 +487,70 @@
                     </div>
                 </div>
 
-                <!-- Hướng dẫn thao tác tay -->
-                <div id="sim-technique-guide" class="mt-2.5 bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-[11px] text-zinc-300 leading-relaxed"></div>
+                <!-- Hướng dẫn thao tác ngắn gọn -->
+                <div id="sim-technique-guide" class="mt-2 bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-[11px] text-zinc-300 leading-relaxed"></div>
             </div>
 
-            <!-- Bảng Điều Chỉnh Thông Số -->
-            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-4">
-                
-                <!-- Chọn Đầu Kim -->
-                <div>
-                    <label class="block text-[11px] font-bold text-zinc-400 uppercase mb-1.5">1. Loại Kim Xăm:</label>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button onclick="setNeedleType('3RL')" id="needle-3RL" class="needle-btn py-2 px-2 rounded-xl border border-zinc-800 bg-zinc-950 text-center">
-                            <div class="text-xs font-extrabold text-zinc-300">3RL</div>
-                            <div class="text-[9px] text-zinc-500">Nét siêu mảnh</div>
-                        </button>
-                        <button onclick="setNeedleType('7RL')" id="needle-7RL" class="needle-btn py-2 px-2 rounded-xl border border-amber-500 bg-amber-500/15 text-center">
-                            <div class="text-xs font-extrabold text-amber-400">7RL</div>
-                            <div class="text-[9px] text-amber-200/80">Nét tiêu chuẩn</div>
-                        </button>
-                        <button onclick="setNeedleType('9RM')" id="needle-9RM" class="needle-btn py-2 px-2 rounded-xl border border-zinc-800 bg-zinc-950 text-center">
-                            <div class="text-xs font-extrabold text-zinc-300">9RM</div>
-                            <div class="text-[9px] text-zinc-500">Đổ bóng / Màu</div>
-                        </button>
-                    </div>
+            <!-- Bảng Điều Chỉnh Nhanh (Rút gọn dễ hiểu) -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-3">
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button onclick="setNeedleType('3RL')" id="needle-3RL" class="needle-btn py-1.5 px-2 rounded-xl border border-zinc-800 bg-zinc-950 text-center">
+                        <div class="text-xs font-extrabold text-zinc-300">3RL</div>
+                        <div class="text-[9px] text-zinc-500">Nét mảnh</div>
+                    </button>
+                    <button onclick="setNeedleType('7RL')" id="needle-7RL" class="needle-btn py-1.5 px-2 rounded-xl border border-amber-500 bg-amber-500/15 text-center">
+                        <div class="text-xs font-extrabold text-amber-400">7RL</div>
+                        <div class="text-[9px] text-amber-200/80">Nét chuẩn</div>
+                    </button>
+                    <button onclick="setNeedleType('9RM')" id="needle-9RM" class="needle-btn py-1.5 px-2 rounded-xl border border-zinc-800 bg-zinc-950 text-center">
+                        <div class="text-xs font-extrabold text-zinc-300">9RM</div>
+                        <div class="text-[9px] text-zinc-500">Bóng / Màu</div>
+                    </button>
                 </div>
 
-                <!-- Chọn Kỹ Thuật Tay -->
-                <div>
-                    <label class="block text-[11px] font-bold text-zinc-400 uppercase mb-1.5">2. Kỹ Thuật Di Chuyển Tay:</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="setSimTechnique('line')" id="tech-line" class="tech-btn py-2 px-2.5 rounded-xl border border-amber-500 bg-amber-500/15 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-minus"></i> Kéo Nét (Lining)
-                        </button>
-                        <button onclick="setSimTechnique('pendulum')" id="tech-pendulum" class="tech-btn py-2 px-2.5 rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-400 text-xs font-bold flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-wave-square"></i> Quả Lắc (Pendulum)
-                        </button>
-                        <button onclick="setSimTechnique('whip')" id="tech-whip" class="tech-btn py-2 px-2.5 rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-400 text-xs font-bold flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-braille"></i> Vẩy Hạt (Whip)
-                        </button>
-                        <button onclick="setSimTechnique('circle')" id="tech-circle" class="tech-btn py-2 px-2.5 rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-400 text-xs font-bold flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-rotate"></i> Đánh Tròn (Packing)
-                        </button>
-                    </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button onclick="setSimTechnique('line')" id="tech-line" class="tech-btn py-1.5 px-1 rounded-xl border border-amber-500 bg-amber-500/15 text-amber-300 text-[11px] font-bold text-center">
+                        Kéo Nét
+                    </button>
+                    <button onclick="setSimTechnique('pendulum')" id="tech-pendulum" class="tech-btn py-1.5 px-1 rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-400 text-[11px] font-bold text-center">
+                        Quả Lắc
+                    </button>
+                    <button onclick="setSimTechnique('whip')" id="tech-whip" class="tech-btn py-1.5 px-1 rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-400 text-[11px] font-bold text-center">
+                        Vẩy Hạt
+                    </button>
+                    <button onclick="setSimTechnique('circle')" id="tech-circle" class="tech-btn py-1.5 px-1 rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-400 text-[11px] font-bold text-center">
+                        Đánh Tròn
+                    </button>
                 </div>
 
-                <!-- Sliders điều chỉnh -->
-                <div class="space-y-3.5 pt-1">
+                <div class="grid grid-cols-2 gap-3 pt-1">
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-zinc-300 font-semibold">Độ sâu kim (Depth)</span>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-zinc-400">Độ sâu kim</span>
                             <span id="val-depth" class="text-amber-400 font-extrabold">1.5 mm</span>
                         </div>
                         <input type="range" id="slider-depth" min="0.4" max="3.0" step="0.1" value="1.5" oninput="updateSimParams()" class="w-full">
                     </div>
 
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-zinc-300 font-semibold">Góc nghiêng máy (Angle)</span>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-zinc-400">Góc máy</span>
                             <span id="val-angle" class="text-amber-400 font-extrabold">65°</span>
                         </div>
                         <input type="range" id="slider-angle" min="30" max="90" step="5" value="65" oninput="updateSimParams()" class="w-full">
                     </div>
 
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-zinc-300 font-semibold">Điện áp máy (Voltage)</span>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-zinc-400">Điện áp (Volt)</span>
                             <span id="val-volt" class="text-amber-400 font-extrabold">7.8 V</span>
                         </div>
                         <input type="range" id="slider-volt" min="5.0" max="11.0" step="0.2" value="7.8" oninput="updateSimParams()" class="w-full">
                     </div>
 
                     <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-zinc-300 font-semibold">Lực căng da 3 điểm (Stretch)</span>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-zinc-400">Căng da</span>
                             <span id="val-stretch" class="text-emerald-400 font-extrabold">Chuẩn (80%)</span>
                         </div>
                         <input type="range" id="slider-stretch" min="20" max="100" step="10" value="80" oninput="updateSimParams()" class="w-full">
@@ -536,37 +558,226 @@
                 </div>
             </div>
 
-            <!-- CÔNG CỤ TÍNH TỶ LỆ PHA MỰC GREYWASH -->
-            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3 shadow-lg">
+            <!-- QUY TẮC TÌM VOLT CHUẨN THEO TỐC ĐỘ TAY -->
+            <div class="bg-zinc-900 border border-amber-500/35 rounded-2xl p-3.5 space-y-3 shadow-lg">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-droplet"></i> Máy Tính Pha Mực Greywash
+                        <i class="fa-solid fa-gauge-high"></i> Quy Tắc Tìm Volt Chuẩn Theo Tốc Độ Tay
                     </h3>
-                    <span class="text-[10px] text-zinc-400">Chuẩn 4 Hũ Tông Đen</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold">Đồng Bộ Nhịp</span>
                 </div>
+
+                <!-- Công thức vàng 1 dòng -->
+                <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 text-[11px] text-zinc-200 leading-relaxed">
+                    <strong class="text-amber-400">Nguyên lý cốt lõi:</strong> <span class="text-emerald-400 font-bold">Tay nhanh = Volt cao</span> • <span class="text-cyan-400 font-bold">Tay chậm = Volt thấp</span>.
+                    <br><span class="text-zinc-400 text-[10px]">• Đi 1 nét thấy <strong>đứt hạt / nhạt</strong> → Tăng +0.4V hoặc kéo tay chậm lại.<br>• Đi 1 nét thấy <strong>rách da / sưng nề</strong> → Giảm -0.5V hoặc kéo tay nhanh hơn.</span>
+                </div>
+
+                <!-- Bộ chọn tìm Volt trực quan theo tốc độ tay & kỹ thuật -->
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-[10px] text-zinc-400 uppercase font-bold mb-1">Tổng số giọt / hũ:</label>
-                        <select id="gw-cup-drops" onchange="calculateGreywash()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
-                            <option value="15">Hũ nhỏ (15 giọt)</option>
-                            <option value="25" selected>Hũ trung (25 giọt)</option>
-                            <option value="40">Hũ đại (40 giọt)</option>
+                        <label class="block text-[10px] font-bold text-zinc-400 uppercase mb-1">Tốc độ di chuyển tay:</label>
+                        <select id="hand-speed-select" onchange="calcVoltByHandSpeed()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                            <option value="slow">Chậm & Chắc (Người mới)</option>
+                            <option value="medium" selected>Trung bình (Tiêu chuẩn)</option>
+                            <option value="fast">Nhanh & Dứt khoát (Thợ cứng)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[10px] text-zinc-400 uppercase font-bold mb-1">Loại mực đen gốc:</label>
-                        <select id="gw-ink-type" onchange="calculateGreywash()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
-                            <option value="standard">Dynamic Black (Tiêu chuẩn)</option>
-                            <option value="triple">Triple Black (Siêu đặc)</option>
+                        <label class="block text-[10px] font-bold text-zinc-400 uppercase mb-1">Kỹ thuật thực hiện:</label>
+                        <select id="hand-tech-select" onchange="calcVoltByHandSpeed()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                            <option value="fineline">Đi nét mảnh (1RL - 3RL)</option>
+                            <option value="boldline" selected>Đi nét vừa/to (5RL - 11RL)</option>
+                            <option value="shading">Đánh bóng mịn / Whip (RM)</option>
+                            <option value="packing">Nhồi màu đặc (Packing)</option>
                         </select>
                     </div>
                 </div>
-                <div id="gw-result-grid" class="grid grid-cols-4 gap-1.5 pt-1">
+
+                <div id="volt-rule-output" class="bg-gradient-to-r from-amber-500/15 to-zinc-950 border border-amber-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[10px] text-zinc-400">Mức Volt khuyến nghị đồng bộ tay:</div>
+                        <div id="volt-rec-value" class="text-base font-black text-amber-400">7.5V – 8.2V</div>
+                        <div id="volt-rec-note" class="text-[10px] text-zinc-300 mt-0.5">Nhịp chuẩn để mực no đều 1 lượt kéo.</div>
+                    </div>
+                    <button type="button" onclick="applyRecommendedVoltToSim()" class="px-3 py-2 rounded-xl bg-amber-500 active:bg-amber-600 text-zinc-950 font-extrabold text-[11px] shrink-0 shadow">
+                        Áp dụng
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB MỚI: PHA MỰC XĂM & BÁNH XE MÀU -->
+        <section id="view-inkmix" class="tab-view hidden space-y-3.5 max-w-xl mx-auto">
+            
+            <!-- Header giới thiệu tab -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 shadow-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-500 to-cyan-500 flex items-center justify-center text-zinc-950 font-black text-sm">
+                            <i class="fa-solid fa-palette"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-extrabold text-white">Pha Mực Xăm & Bánh Xe Màu</h2>
+                            <p class="text-[10px] text-zinc-400">Lý thuyết màu sắc, pha tông màu & xám đục (Opaque Grey)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tabs chuyển nhanh 3 phần trong Pha Mực -->
+                <div class="grid grid-cols-3 gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+                    <button type="button" onclick="switchInkSubTab('wheel')" id="ink-sub-wheel" class="py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-zinc-950 transition">
+                        Bánh Xe Màu
+                    </button>
+                    <button type="button" onclick="switchInkSubTab('colormix')" id="ink-sub-colormix" class="py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-zinc-200 transition">
+                        Pha Màu Cơ-Nâng
+                    </button>
+                    <button type="button" onclick="switchInkSubTab('opaquegrey')" id="ink-sub-opaquegrey" class="py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-zinc-200 transition">
+                        Xám Trắng + Đen
+                    </button>
+                </div>
+            </div>
+
+            <!-- PHẦN A: BÁNH XE MÀU TƯƠNG TÁC (COLOR WHEEL) -->
+            <div id="ink-panel-wheel" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3 shadow-lg">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-amber-400"><i class="fa-solid fa-circle-nodes mr-1"></i> Bánh Xe Màu 12 Sắc Chuẩn</span>
+                    <span class="text-[10px] text-zinc-400">Chạm vào màu để xem phối</span>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <canvas id="colorWheelCanvas" width="260" height="260" class="cursor-pointer rounded-full shadow-xl border border-zinc-800"></canvas>
+                </div>
+
+                <!-- Kết quả phân tích màu được chọn trên bánh xe -->
+                <div id="wheel-info-card" class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2 text-xs">
                     <!-- JS render -->
                 </div>
-                <p class="text-[10px] text-zinc-400 leading-relaxed">
-                    <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i> Chỉ pha bằng nước cất y tế vô trùng hoặc Shading Solution chuyên dụng. Lắc đều trước khi nhỏ giọt.
-                </p>
+            </div>
+
+            <!-- PHẦN B: PHA MÀU CƠ BẢN ĐẾN NÂNG CAO -->
+            <div id="ink-panel-colormix" class="hidden space-y-3">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3 shadow-lg">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-vials"></i> 1. Cấp Độ Cơ Bản: Pha Từ 3 Màu Gốc (Đỏ - Vàng - Xanh Dương)
+                    </h3>
+                    <div class="grid grid-cols-1 gap-2 text-xs">
+                        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between">
+                            <div>
+                                <strong class="text-orange-400">Màu Cam (Orange):</strong>
+                                <p class="text-[11px] text-zinc-400 mt-0.5">3 giọt Vàng tươi + 1 giọt Đỏ (Luôn nhỏ màu đậm vào màu nhạt).</p>
+                            </div>
+                            <span class="w-6 h-6 rounded-full bg-orange-500 border border-white/20 shrink-0"></span>
+                        </div>
+                        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between">
+                            <div>
+                                <strong class="text-emerald-400">Màu Xanh Lá (Green):</strong>
+                                <p class="text-[11px] text-zinc-400 mt-0.5">3 giọt Vàng + 1 giọt Xanh Dương (Thêm vàng ra xanh non, thêm xanh ra rêu).</p>
+                            </div>
+                            <span class="w-6 h-6 rounded-full bg-emerald-500 border border-white/20 shrink-0"></span>
+                        </div>
+                        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between">
+                            <div>
+                                <strong class="text-purple-400">Màu Tím (Purple):</strong>
+                                <p class="text-[11px] text-zinc-400 mt-0.5">2 giọt Đỏ + 1 giọt Xanh Dương (Tím chuẩn dễ bết nếu thiếu sáng).</p>
+                            </div>
+                            <span class="w-6 h-6 rounded-full bg-purple-600 border border-white/20 shrink-0"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3 shadow-lg">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> 2. Cấp Độ Trung Cấp & Nâng Cao (Chuyển Khối & Hạ Tông)
+                    </h3>
+                    <div class="space-y-2 text-[11px] text-zinc-300 leading-relaxed">
+                        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3">
+                            <p class="font-bold text-amber-300 mb-1">• Quy tắc làm tối màu (Tạo Shadow không bị bẩn):</p>
+                            <p><strong>KHÔNG dùng màu Đen</strong> pha trực tiếp vào màu nóng (Vàng, Cam, Đỏ) vì sẽ bị xỉn xanh/bùn. Hãy dùng <strong>màu đối diện trên bánh xe màu</strong> để hạ độ sáng:</p>
+                            <p class="text-zinc-400 mt-1">- Bóng tối của <strong>Đỏ</strong> → Pha thêm chút <strong>Xanh Lá đậm</strong> (ra Đỏ Đô/Nâu mận).<br>
+                            - Bóng tối của <strong>Vàng</strong> → Pha thêm chút <strong>Tím</strong> (ra Vàng đất/Nâu trầm).<br>
+                            - Bóng tối của <strong>Xanh Dương</strong> → Pha thêm chút <strong>Cam</strong> (ra Xanh Than).</p>
+                        </div>
+
+                        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3">
+                            <p class="font-bold text-pink-300 mb-1">• Quy tắc nâng sáng & Pha màu Pastel (Tint):</p>
+                            <p>Muốn tạo màu da (Skin tone), hồng phấn, xanh ngọc pastel: Lấy <strong>80–90% mực Trắng</strong> làm nền rồi chấm từng đầu tăm màu gốc vào khuấy đều. Tuyệt đối không đổ trắng vào hũ màu đậm vì sẽ tốn gấp 10 lần mực trắng.</p>
+                        </div>
+
+                        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3">
+                            <p class="font-bold text-emerald-300 mb-1">• Công thức pha Màu Da Người (Portrait Skin Tone):</p>
+                            <p>Trắng (10 giọt) + Vàng đất/Ochre (3 giọt) + Đỏ (1 giọt) + Chấm cực nhỏ Xanh Dương hoặc Nâu để khử độ rực.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHẦN C: PHA TÔNG XÁM TRẮNG MIX ĐEN (OPAQUE GREY) + MÁY TÍNH TỶ LỆ -->
+            <div id="ink-panel-opaquegrey" class="hidden space-y-3">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-half-stroke text-amber-400"></i> Pha Tông Xám Trắng Mix Đen (Opaque Grey)
+                        </h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 font-bold">Xám Đục Tả Thực</span>
+                    </div>
+
+                    <div class="bg-zinc-950 border border-amber-500/30 rounded-xl p-3 text-[11px] text-zinc-300 space-y-1.5 leading-relaxed">
+                        <p><strong class="text-amber-400">Khác biệt với Greywash (Đen + Nước):</strong></p>
+                        <p>• <strong>Greywash</strong> (Đen + Nước cất) tạo xám trong suốt, phụ thuộc nền da, dùng đánh bóng mịn.</p>
+                        <p>• <strong>Opaque Grey</strong> (Trắng + Đen) tạo chất xám đục đặc như sơn dầu, <strong>che phủ tốt, giữ tông sáng rõ trên da ngăm</strong> và dùng để đè lớp (layering) trong tả thực Châu Âu / Cover-up.</p>
+                        <p class="text-red-300 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Nguyên tắc vàng: Luôn nhỏ giọt ĐEN vào hũ TRẮNG (không làm ngược lại vì 1 giọt đen nhuộm đổi màu cả hũ trắng!).</p>
+                    </div>
+
+                    <!-- Bộ tính giọt Trắng + Đen 4 cấp độ -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-zinc-400 uppercase font-bold mb-1">Cỡ hũ mực (Tổng giọt):</label>
+                            <select id="opaque-cup-drops" onchange="calculateOpaqueGrey()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                                <option value="15">Hũ nhỏ (15 giọt)</option>
+                                <option value="20" selected>Hũ trung (20 giọt)</option>
+                                <option value="30">Hũ đại (30 giọt)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-zinc-400 uppercase font-bold mb-1">Độ đặc mực đen:</label>
+                            <select id="opaque-black-type" onchange="calculateOpaqueGrey()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                                <option value="standard">Đen thường (Lining Black)</option>
+                                <option value="triple">Siêu đen (Triple Black)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="opaque-result-grid" class="grid grid-cols-2 gap-2 pt-1">
+                        <!-- JS render 4 tông xám đục -->
+                    </div>
+                </div>
+
+                <!-- Máy tính Greywash (Đen + Nước pha) tích hợp gọn bên dưới -->
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-2.5 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-droplet"></i> Tham Khảo Nhanh: Greywash (Đen + Nước Pha)
+                        </h3>
+                        <span class="text-[10px] text-zinc-400">4 Hũ Bóng Trong</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <select id="gw-cup-drops" onchange="calculateGreywash()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                                <option value="15">Hũ nhỏ (15 giọt)</option>
+                                <option value="25" selected>Hũ trung (25 giọt)</option>
+                                <option value="40">Hũ đại (40 giọt)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <select id="gw-ink-type" onchange="calculateGreywash()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                                <option value="standard">Dynamic Black</option>
+                                <option value="triple">Triple Black</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="gw-result-grid" class="grid grid-cols-4 gap-1.5"></div>
+                </div>
             </div>
         </section>
 
@@ -726,7 +937,7 @@
 
     <!-- Mobile App Bottom Navigation Bar -->
     <nav class="fixed bottom-0 inset-x-0 bg-zinc-900/95 backdrop-blur-md border-t border-zinc-800 px-1 pt-2 safe-bottom z-30">
-        <div id="bottom-nav-grid" class="max-w-xl mx-auto grid grid-cols-4 gap-1">
+        <div id="bottom-nav-grid" class="max-w-xl mx-auto grid grid-cols-5 gap-0.5">
             <button onclick="switchTab('curriculum')" id="tab-curriculum" class="flex flex-col items-center justify-center py-1 rounded-xl text-amber-400 transition">
                 <i class="fa-solid fa-book-open text-base mb-0.5"></i>
                 <span class="text-[10px] font-bold">Bài Học</span>
@@ -735,7 +946,12 @@
             <button onclick="switchTab('fakeskin')" id="tab-fakeskin" class="relative flex flex-col items-center justify-center py-1 rounded-xl text-zinc-400 transition">
                 <i class="fa-solid fa-camera text-base mb-0.5"></i>
                 <span class="text-[10px] font-bold">Chấm Da Giả</span>
-                <span id="nav-penalty-dot" class="hidden absolute top-0.5 right-4 w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                <span id="nav-penalty-dot" class="hidden absolute top-0.5 right-3 w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+            </button>
+
+            <button onclick="switchTab('inkmix')" id="tab-inkmix" class="flex flex-col items-center justify-center py-1 rounded-xl text-zinc-400 transition">
+                <i class="fa-solid fa-palette text-base mb-0.5"></i>
+                <span class="text-[10px] font-bold">Pha Mực</span>
             </button>
 
             <button onclick="switchTab('simulator')" id="tab-simulator" class="flex flex-col items-center justify-center py-1 rounded-xl text-zinc-400 transition">
@@ -746,7 +962,7 @@
             <button onclick="switchTab('master')" id="tab-master" class="hidden relative flex flex-col items-center justify-center py-1 rounded-xl text-zinc-400 transition">
                 <i class="fa-solid fa-crown text-base mb-0.5 text-amber-500"></i>
                 <span class="text-[10px] font-bold">Master</span>
-                <span id="nav-master-dot" class="hidden absolute top-0.5 right-3 w-2 h-2 rounded-full bg-red-500"></span>
+                <span id="nav-master-dot" class="hidden absolute top-0.5 right-2 w-2 h-2 rounded-full bg-red-500"></span>
             </button>
 
             <button onclick="switchTab('profile')" id="tab-profile" class="flex flex-col items-center justify-center py-1 rounded-xl text-zinc-400 transition">
@@ -2382,14 +2598,14 @@
             const navGrid = document.getElementById('bottom-nav-grid');
             const masterTabBtn = document.getElementById('tab-master');
             if (user.role === 'master') {
-                navGrid.className = "max-w-xl mx-auto grid grid-cols-5 gap-1";
+                navGrid.className = "max-w-xl mx-auto grid grid-cols-6 gap-0.5";
                 masterTabBtn.classList.remove('hidden');
                 renderMasterStudentList();
                 syncLiveApprovalAndStudents();
                 const savedKey = localStorage.getItem(GEMINI_API_KEY_STORAGE) || '';
                 document.getElementById('gemini-api-key-input').value = savedKey;
             } else {
-                navGrid.className = "max-w-xl mx-auto grid grid-cols-4 gap-1";
+                navGrid.className = "max-w-xl mx-auto grid grid-cols-5 gap-0.5";
                 masterTabBtn.classList.add('hidden');
             }
 
@@ -2685,7 +2901,7 @@
         }
 
         function switchTab(tabName) {
-            ['curriculum', 'fakeskin', 'simulator', 'profile', 'master'].forEach(t => {
+            ['curriculum', 'fakeskin', 'inkmix', 'simulator', 'profile', 'master'].forEach(t => {
                 const viewEl = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`tab-${t}`);
                 if (viewEl) viewEl.classList.add('hidden');
@@ -2704,6 +2920,10 @@
 
             if (tabName === 'simulator') {
                 drawSimulator();
+                calcVoltByHandSpeed();
+            } else if (tabName === 'inkmix') {
+                drawColorWheel();
+                calculateOpaqueGrey();
                 calculateGreywash();
             } else if (tabName === 'master') {
                 renderMasterStudentList();
@@ -3811,6 +4031,363 @@ Trả về JSON thuần túy đúng cấu trúc sau:
             syncLiveApprovalAndStudents();
         }, 1500);
 
+
+        // ==========================================
+        // 7. CẨM NANG KIM, NƯỚC PHA, GEL SCAN, VASELINE & DỤNG CỤ KHÁC
+        // ==========================================
+        const gearKnowledgeDB = {
+            needles: {
+                title: "Phân Loại Toàn Bộ Kim Xăm & Thời Điểm Sử Dụng",
+                items: [
+                    {
+                        name: "1. Kim RL (Round Liner - Kim Nét Tròn Chụm Đầu)",
+                        badge: "Đi nét / Viền",
+                        desc: "Các mũi kim chụm khít hình chóp nón để gom mực sắc gọn. • 1RL – 3RL: Đi nét siêu mảnh (Fine-line), lông mày, chi tiết mini, râu tóc. • 5RL – 9RL: Đi nét tiêu chuẩn hình xăm vừa và lớn. • 11RL – 18RL: Đi viền đậm (Traditional, Nhật cổ)."
+                    },
+                    {
+                        name: "2. Kim RS (Round Shader - Kim Bóng Tròn Tỏa Nhẹ)",
+                        badge: "Tô mảng nhỏ / Bóng mềm",
+                        desc: "Cấu tạo tròn giống RL nhưng các mũi kim xếp song song thoáng hơn, không chụm đầu. • Dùng khi: Đánh bóng các khe hẹp, góc nhọn cánh hoa, tô màu chi tiết nhỏ hoặc đi nét dày mềm."
+                    },
+                    {
+                        name: "3. Kim M1 / RM (Magnum & Curved Magnum - Kim Ngang 2 Lớp)",
+                        badge: "Đổ bóng & Nhồi màu",
+                        desc: "Hàn 2 hàng so le tạo độ ngậm mực lớn. • M1 (Magnum ngang thẳng): Nhồi màu đặc (Color Packing), tô mảng vuông vức. • RM (Round Magnum - Đầu bo cong hình cánh cung): Bắt buộc dùng để đánh bóng chuyển sắc mịn (Shading), tả thực vì 2 mép bo cong không làm xước rách da."
+                    },
+                    {
+                        name: "4. Kim F (Flat - Kim Dẹt 1 Hàng Ngang)",
+                        badge: "Kẻ viền sắc / Hình học",
+                        desc: "Các mũi kim xếp thẳng 1 hàng duy nhất. • Dùng khi: Đi nét hình học (Geometric), đánh bóng sắc cạnh hoặc tạo mảng chuyển sắc dứt khoát."
+                    },
+                    {
+                        name: "5. Thông số đường kính sợi kim (#08, #10, #12) & Độ vát mũi (Taper)",
+                        badge: "Đọc mã kim",
+                        desc: "• #08 (0.25mm - Bugpin): Sợi siêu mảnh, ít tổn thương da, chuyên tả thực & Fine-line. • #10 (0.30mm): Cỡ trung bình đa năng. • #12 (0.35mm - Standard): Cỡ chuẩn quốc tế, đẩy mực khỏe, đi nét đậm & vào màu nhanh. • Long Taper (LT): Mũi nhọn dài ít sát thương; Short Taper (ST): Mũi ngắn đẩy mực cực nhanh."
+                    }
+                ]
+            },
+            solutions: {
+                title: "Công Dụng Các Loại Nước Pha & Dung Dịch Xăm",
+                items: [
+                    {
+                        name: "1. Nước Cất Y Tế Vô Trùng (Distilled / Sterile Water)",
+                        badge: "Pha loãng mực cơ bản",
+                        desc: "Nước tinh khiết đã tiệt trùng hoàn toàn khoáng chất và vi khuẩn. • Công dụng: Dùng để pha loãng mực đen thành các tông Greywash hoặc rửa sạch đầu kim khi đổi màu. Tuyệt đối không dùng nước lọc đóng chai hay nước máy."
+                    },
+                    {
+                        name: "2. Shading Solution (Nước Pha Chuyên Dụng)",
+                        badge: "Pha bóng mượt & Giữ ẩm kim",
+                        desc: "Thành phần gồm nước cất, nước cây phỉ (Witch Hazel) và Glycerin thực vật. • Công dụng: Giúp hạt mực phân tán đều không vón cục, giảm sưng đỏ da khi đánh bóng nhiều lớp và giữ đầu kim trơn mượt."
+                    },
+                    {
+                        name: "3. Witch Hazel (Nước Chiết Xuất Cây Phỉ)",
+                        badge: "Làm dịu & Se khít da",
+                        desc: "Dung dịch thiên nhiên có tính kháng viêm nhẹ và se lỗ chân lông. • Công dụng: Pha vào nước lau xăm hoặc nước pha mực giúp cầm máu rỉ, giảm sưng tấy và giữ màu mực bám ổn định hơn."
+                    },
+                    {
+                        name: "4. Green Soap (Xà Phòng Xanh Y Tế)",
+                        badge: "Vệ sinh bề mặt da",
+                        desc: "Xà phòng thực vật chuyên dụng pha loãng với nước cất (tỷ lệ 1 phần Green Soap : 8–10 phần nước). • Công dụng: Cho vào bình xịt bọt để lau sạch mực thừa, máu và dịch huyết tương trên da trong suốt quá trình xăm."
+                    },
+                    {
+                        name: "5. Cồn Y Tế 70° & Dung Dịch Sát Khuẩn Bề Mặt",
+                        badge: "Vô trùng dụng cụ",
+                        desc: "Dùng để khử khuẩn bàn làm việc, ghế xăm và lau sạch vùng da khách trước khi dán Stencil (không xịt trực tiếp cồn lên vết xăm hở vì gây xót và làm trôi mực)."
+                    }
+                ]
+            },
+            scan_vaseline: {
+                title: "Công Dụng Gel Scan, Giấy Than & Vaseline",
+                items: [
+                    {
+                        name: "1. Gel Scan (Stencil Stuff / Stencil Primer)",
+                        badge: "Chuyển hình lên da",
+                        desc: "Dung dịch kết dính chuyên dụng giúp chuyển lớp mực tím từ giấy than sang da hoặc da giả. • Công dụng: Giữ hình mẫu sắc nét, bám chặt suốt nhiều giờ mà không bị nhòe khi lau nước xà phòng. Lưu ý: Chỉ bôi 1 lớp thật mỏng vừa ẩm tay."
+                    },
+                    {
+                        name: "2. Giấy Than Scan (Thermal Transfer Paper)",
+                        badge: "In bản nét định vị",
+                        desc: "Gồm 4 lớp (giấy trắng vẽ, giấy lót bảo vệ, lớp than tím/xanh và giấy vàng nền). • Dùng với máy in nhiệt hoặc vẽ tay trực tiếp để tạo khuôn nét chuẩn xác trước khi đi kim."
+                    },
+                    {
+                        name: "3. Vaseline / Mỡ Bôi Trơn Chuyên Dụng (Tattoo Glide)",
+                        badge: "Bôi trơn & Bảo vệ da",
+                        desc: "• Giảm ma sát giữa mũi kim/đầu ống đạn và bề mặt da, giúp kim lướt êm không xước da.<br>• Khóa lớp mực thừa không cho lem loang ra vùng da xung quanh, giữ rõ đường scan tím.<br>• Làm mềm bề mặt da giả và giúp lau sạch mực thừa dễ dàng sau khi hoàn thành."
+                    }
+                ]
+            },
+            other_tools: {
+                title: "Đầy Đủ Các Dụng Cụ Quan Trọng Khác Trong Phòng Xăm",
+                items: [
+                    {
+                        name: "1. Máy Xăm (Pen / Rotary / Coil) & Biến Áp Nguồn (Power Supply)",
+                        badge: "Thiết bị chính",
+                        desc: "Máy Pen không dây hoặc có dây dùng kim đạn (Cartridge) hiện đại, gọn nhẹ và êm. Kèm bộ nguồn điều chỉnh Volt chính xác theo từng kỹ thuật đi nét hay đánh bóng."
+                    },
+                    {
+                        name: "2. Hũ Đựng Mực (Ink Caps) & Giá Đỡ Hũ Mực",
+                        badge: "Chứa mực dùng 1 lần",
+                        desc: "Hũ nhựa nhỏ cỡ S, M, L (11mm, 14mm, 17mm) có đế chống đổ. Chỉ dùng 1 lần duy nhất cho mỗi khách hàng rồi bỏ."
+                    },
+                    {
+                        name: "3. Băng Quấn Cán Máy (Grip Tape) & Màng Bọc Vô Trùng",
+                        badge: "Chống rung & Chống lây nhiễm",
+                        desc: "• Băng quấn tự dính giúp tăng độ bám chống trơn trượt mồ hôi tay và giảm rung máy.<br>• Túi bọc máy (Clip cord sleeve / Pen bag) và màng bọc thực phẩm bọc bình xịt, bàn kê tay để ngăn lây nhiễm chéo tuyệt đối."
+                    },
+                    {
+                        name: "4. Dao Cạo Dùng 1 Lần, Khăn Giấy Đa Năng & Găng Tay Nitrile",
+                        badge: "Vật tư tiêu hao",
+                        desc: "• Găng tay cao su Nitrile đen (không bột) bắt buộc đeo suốt ca làm.<br>• Dao cạo 1 lần làm sạch lông vùng da trước khi dán scan.<br>• Khăn giấy mềm dai (không mủn bụi) để thấm lau mực."
+                    },
+                    {
+                        name: "5. Hộp Đựng Vật Sắc Nhọn Y Tế & Màng Bọc Sau Xăm (Second Skin)",
+                        badge: "An toàn & Aftercare",
+                        desc: "• Hộp vàng y tế chứa kim đã sử dụng.<br>• Màng dán bảo vệ vết xăm chống nước/vi khuẩn trong 24–48 giờ đầu."
+                    }
+                ]
+            }
+        };
+
+        let activeGearKey = null;
+        function openGearDrawer(key) {
+            const panel = document.getElementById('gear-drawer-panel');
+            if (activeGearKey === key && !panel.classList.contains('hidden')) {
+                closeGearDrawer();
+                return;
+            }
+            activeGearKey = key;
+            const info = gearKnowledgeDB[key];
+            if (!info) return;
+
+            document.querySelectorAll('.gear-pill').forEach(b => {
+                b.classList.remove('border-amber-500', 'bg-amber-500/15', 'text-amber-300');
+                b.classList.add('border-zinc-800', 'bg-zinc-950', 'text-zinc-200');
+            });
+            const activeBtn = document.getElementById(`gear-btn-${key}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-zinc-800', 'bg-zinc-950', 'text-zinc-200');
+                activeBtn.classList.add('border-amber-500', 'bg-amber-500/15', 'text-amber-300');
+            }
+
+            document.getElementById('gear-drawer-title').textContent = info.title;
+            document.getElementById('gear-drawer-body').innerHTML = info.items.map(it => `
+                <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-white text-[11px]">${it.name}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[9px] font-bold shrink-0">${it.badge}</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 leading-relaxed">${it.desc}</p>
+                </div>
+            `).join('');
+            panel.classList.remove('hidden');
+        }
+
+        function closeGearDrawer() {
+            activeGearKey = null;
+            document.getElementById('gear-drawer-panel').classList.add('hidden');
+            document.querySelectorAll('.gear-pill').forEach(b => {
+                b.classList.remove('border-amber-500', 'bg-amber-500/15', 'text-amber-300');
+                b.classList.add('border-zinc-800', 'bg-zinc-950', 'text-zinc-200');
+            });
+        }
+
+        // ==========================================
+        // 8. QUY TẮC TÌM VOLT CHUẨN THEO TỐC ĐỘ TAY
+        // ==========================================
+        let recommendedVoltMid = 7.8;
+        function calcVoltByHandSpeed() {
+            const speed = document.getElementById('hand-speed-select').value;
+            const tech = document.getElementById('hand-tech-select').value;
+
+            const matrix = {
+                fineline: {
+                    slow:   { range: "6.0V – 6.5V", mid: 6.2, note: "Tay chậm đi kim mảnh cần Volt thấp để tránh cắt rách da." },
+                    medium: { range: "6.6V – 7.2V", mid: 6.8, note: "Mức chuẩn cho 3RL nét mảnh căng mượt, không nở." },
+                    fast:   { range: "7.4V – 8.0V", mid: 7.6, note: "Tay kéo nhanh cần tăng nhịp đập kim để nét liền mạch." }
+                },
+                boldline: {
+                    slow:   { range: "7.0V – 7.5V", mid: 7.2, note: "Kéo chậm chắc tay, đủ lực đẩy kim chùm mà không bầm da." },
+                    medium: { range: "7.6V – 8.2V", mid: 7.8, note: "Nhịp chuẩn quốc tế để mực no đen đặc chỉ sau 1 lượt." },
+                    fast:   { range: "8.4V – 9.2V", mid: 8.8, note: "Dành cho thợ kéo dứt khoát tốc độ cao, nét căng sắc." }
+                },
+                shading: {
+                    slow:   { range: "5.5V – 6.2V", mid: 5.8, note: "Vung chậm + Volt thấp tạo hạt Whip rõ và mịn lớp." },
+                    medium: { range: "6.2V – 6.8V", mid: 6.4, note: "Nhịp chuẩn đánh bóng quả lắc (Pendulum) chuyển sắc êm." },
+                    fast:   { range: "7.0V – 7.5V", mid: 7.2, note: "Đánh bóng phủ lớp nhanh trên mảng lớn." }
+                },
+                packing: {
+                    slow:   { range: "6.8V – 7.4V", mid: 7.0, note: "Xoay vòng tròn chậm rãi giúp màu bám đặc không sưng." },
+                    medium: { range: "7.5V – 8.0V", mid: 7.8, note: "Mức chuẩn nhồi màu đặc vào trung bì đều mịn." },
+                    fast:   { range: "8.2V – 8.8V", mid: 8.5, note: "Nhồi màu tốc độ cao cho mảng lớn bằng kim Magnum." }
+                }
+            };
+
+            const res = matrix[tech][speed];
+            recommendedVoltMid = res.mid;
+            document.getElementById('volt-rec-value').textContent = res.range;
+            document.getElementById('volt-rec-note').textContent = res.note;
+        }
+
+        function applyRecommendedVoltToSim() {
+            document.getElementById('slider-volt').value = recommendedVoltMid;
+            updateSimParams();
+            document.getElementById('tattooCanvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // ==========================================
+        // 9. BÁNH XE MÀU TƯƠNG TÁC & PHA XÁM TRẮNG MIX ĐEN
+        // ==========================================
+        const colorWheelSegments = [
+            { name: "Đỏ (Red)", hex: "#ef4444", type: "Màu Gốc (Primary)", comp: "Xanh Lá (Green)", mix: "Màu gốc không pha được. Muốn hạ tối dùng chút Xanh Lá; muốn tươi sáng pha Vàng/Trắng." },
+            { name: "Đỏ Cam (Red-Orange)", hex: "#f97316", type: "Màu Cấp 3 (Tertiary)", comp: "Xanh Lam Ngọc (Blue-Green)", mix: "2 giọt Đỏ + 1 giọt Vàng tươi." },
+            { name: "Cam (Orange)", hex: "#fb923c", type: "Màu Cấp 2 (Secondary)", comp: "Xanh Dương (Blue)", mix: "3 giọt Vàng + 1 giọt Đỏ. Dùng để hạ tối cho màu Xanh Dương." },
+            { name: "Vàng Cam (Yellow-Orange)", hex: "#f59e0b", type: "Màu Cấp 3 (Tertiary)", comp: "Xanh Tím (Blue-Violet)", mix: "4 giọt Vàng + 1 giọt Đỏ." },
+            { name: "Vàng (Yellow)", hex: "#eab308", type: "Màu Gốc (Primary)", comp: "Tím (Violet)", mix: "Màu gốc sáng nhất. Cực kỳ dễ bẩn nếu dính mực đen; luôn đi sau cùng!" },
+            { name: "Vàng Chanh (Yellow-Green)", hex: "#84cc16", type: "Màu Cấp 3 (Tertiary)", comp: "Đỏ Tím (Red-Violet)", mix: "4 giọt Vàng + 1 giọt Xanh Dương." },
+            { name: "Xanh Lá (Green)", hex: "#22c55e", type: "Màu Cấp 2 (Secondary)", comp: "Đỏ (Red)", mix: "3 giọt Vàng + 1 giọt Xanh Dương. Màu đối lập giúp dìm bóng tối cho màu Đỏ." },
+            { name: "Xanh Ngọc (Blue-Green)", hex: "#14b8a6", type: "Màu Cấp 3 (Tertiary)", comp: "Đỏ Cam (Red-Orange)", mix: "2 giọt Xanh Dương + 1 giọt Vàng (thêm Trắng ra màu Tiffany Pastel)." },
+            { name: "Xanh Dương (Blue)", hex: "#3b82f6", type: "Màu Gốc (Primary)", comp: "Cam (Orange)", mix: "Màu gốc tông lạnh mạnh, che phủ hình cũ (Cover-up) rất tốt." },
+            { name: "Xanh Chàm (Blue-Violet)", hex: "#6366f1", type: "Màu Cấp 3 (Tertiary)", comp: "Vàng Cam (Yellow-Orange)", mix: "2 giọt Xanh Dương + 1 giọt Đỏ." },
+            { name: "Tím (Violet)", hex: "#a855f7", type: "Màu Cấp 2 (Secondary)", comp: "Vàng (Yellow)", mix: "2 giọt Đỏ + 1 giọt Xanh Dương. Dùng lượng cực nhỏ để tạo bóng tối cho màu Vàng." },
+            { name: "Đỏ Tím (Red-Violet)", hex: "#ec4899", type: "Màu Cấp 3 (Tertiary)", comp: "Vàng Chanh (Yellow-Green)", mix: "3 giọt Đỏ + 1 giọt Xanh Dương (thêm Trắng tạo hồng cánh sen)." }
+        ];
+        let selectedWheelIndex = 0;
+
+        function switchInkSubTab(sub) {
+            ['wheel', 'colormix', 'opaquegrey'].forEach(k => {
+                document.getElementById(`ink-panel-${k}`).classList.add('hidden');
+                const btn = document.getElementById(`ink-sub-${k}`);
+                btn.className = "py-1.5 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-zinc-200 transition";
+            });
+            document.getElementById(`ink-panel-${sub}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`ink-sub-${sub}`);
+            activeBtn.className = "py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-zinc-950 transition";
+
+            if (sub === 'wheel') drawColorWheel();
+            if (sub === 'opaquegrey') {
+                calculateOpaqueGrey();
+                calculateGreywash();
+            }
+        }
+
+        function drawColorWheel() {
+            const canvas = document.getElementById('colorWheelCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const outerR = 118;
+            const innerR = 46;
+            const step = (Math.PI * 2) / colorWheelSegments.length;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            colorWheelSegments.forEach((seg, idx) => {
+                const startAngle = idx * step - Math.PI / 2 - step / 2;
+                const endAngle = startAngle + step;
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, outerR, startAngle, endAngle);
+                ctx.arc(cx, cy, innerR, endAngle, startAngle, true);
+                ctx.closePath();
+                ctx.fillStyle = seg.hex;
+                ctx.fill();
+
+                ctx.lineWidth = idx === selectedWheelIndex ? 4 : 1.5;
+                ctx.strokeStyle = idx === selectedWheelIndex ? '#ffffff' : '#09090b';
+                ctx.stroke();
+            });
+
+            // Vòng tròn tâm hiển thị màu đang chọn
+            const cur = colorWheelSegments[selectedWheelIndex];
+            ctx.beginPath();
+            ctx.arc(cx, cy, innerR - 4, 0, Math.PI * 2);
+            ctx.fillStyle = cur.hex;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            // Gắn sự kiện click 1 lần
+            if (!canvas.dataset.bound) {
+                canvas.dataset.bound = '1';
+                canvas.addEventListener('click', (e) => {
+                    const rect = canvas.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) * (canvas.width / rect.width) - cx;
+                    const y = (e.clientY - rect.top) * (canvas.height / rect.height) - cy;
+                    let angle = Math.atan2(y, x) + Math.PI / 2 + step / 2;
+                    if (angle < 0) angle += Math.PI * 2;
+                    const idx = Math.floor(angle / step) % colorWheelSegments.length;
+                    selectedWheelIndex = idx;
+                    drawColorWheel();
+                });
+            }
+
+            renderWheelInfo();
+        }
+
+        function renderWheelInfo() {
+            const cur = colorWheelSegments[selectedWheelIndex];
+            const compIdx = (selectedWheelIndex + 6) % colorWheelSegments.length;
+            const compSeg = colorWheelSegments[compIdx];
+            const leftAdj = colorWheelSegments[(selectedWheelIndex + 11) % colorWheelSegments.length];
+            const rightAdj = colorWheelSegments[(selectedWheelIndex + 1) % colorWheelSegments.length];
+
+            document.getElementById('wheel-info-card').innerHTML = `
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full border border-white/40 inline-block" style="background:${cur.hex}"></span>
+                        <strong class="text-white text-xs">${cur.name}</strong>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md bg-zinc-800 text-amber-300 text-[10px] font-bold">${cur.type}</span>
+                </div>
+                <p class="text-[11px] text-zinc-300"><strong class="text-amber-400">Công thức pha:</strong> ${cur.mix}</p>
+                <p class="text-[11px] text-zinc-300 flex items-center gap-1.5">
+                    <strong class="text-cyan-400">Màu đối lập (Hạ tối/Tương phản):</strong>
+                    <span class="w-3.5 h-3.5 rounded-full inline-block border border-white/30" style="background:${compSeg.hex}"></span>
+                    <span>${compSeg.name}</span>
+                </p>
+                <p class="text-[11px] text-zinc-400"><strong class="text-emerald-400">Màu tương đồng (Chuyển sắc mượt):</strong> ${leftAdj.name} ↔ ${rightAdj.name}</p>
+            `;
+        }
+
+        function calculateOpaqueGrey() {
+            const total = parseInt(document.getElementById('opaque-cup-drops').value);
+            const blackType = document.getElementById('opaque-black-type').value;
+            // Tỷ lệ giọt Đen trên nền Trắng (luôn lấy Trắng làm chủ đạo)
+            const blackRatios = blackType === 'triple'
+                ? [
+                    { label: "Xám Sáng (Light Opaque)", blackPct: 0.05, bg: "#e4e4e7", text: "#09090b", use: "Nhấn khối sáng, khói mờ, da sáng" },
+                    { label: "Xám Trung Sáng (Mid-Light)", blackPct: 0.12, bg: "#a1a1aa", text: "#09090b", use: "Chuyển khối trung gian tả thực" },
+                    { label: "Xám Trung Tối (Mid-Dark)", blackPct: 0.25, bg: "#52525b", text: "#ffffff", use: "Tạo chiều sâu, nền mây/đá" },
+                    { label: "Xám Đậm (Dark Opaque)", blackPct: 0.45, bg: "#27272a", text: "#ffffff", use: "Tách khối tối & che phủ Cover-up" }
+                  ]
+                : [
+                    { label: "Xám Sáng (Light Opaque)", blackPct: 0.08, bg: "#e4e4e7", text: "#09090b", use: "Nhấn khối sáng, khói mờ, da sáng" },
+                    { label: "Xám Trung Sáng (Mid-Light)", blackPct: 0.18, bg: "#a1a1aa", text: "#09090b", use: "Chuyển khối trung gian tả thực" },
+                    { label: "Xám Trung Tối (Mid-Dark)", blackPct: 0.35, bg: "#52525b", text: "#ffffff", use: "Tạo chiều sâu, nền mây/đá" },
+                    { label: "Xám Đậm (Dark Opaque)", blackPct: 0.55, bg: "#27272a", text: "#ffffff", use: "Tách khối tối & che phủ Cover-up" }
+                  ];
+
+            const container = document.getElementById('opaque-result-grid');
+            container.innerHTML = blackRatios.map(r => {
+                const blackDrops = Math.max(1, Math.round(total * r.blackPct));
+                const whiteDrops = total - blackDrops;
+                return `
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-bold text-zinc-200 truncate">${r.label}</span>
+                            <span class="w-4 h-4 rounded-full border border-white/30 shrink-0" style="background:${r.bg}"></span>
+                        </div>
+                        <div class="text-xs font-black text-white">
+                            <span class="text-zinc-100">${whiteDrops} Trắng</span> + <span class="text-amber-400">${blackDrops} Đen</span>
+                        </div>
+                        <div class="text-[10px] text-zinc-400 leading-snug">${r.use}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         // Khởi chạy ứng dụng & kiểm tra phiên đăng nhập
         window.addEventListener('DOMContentLoaded', () => {
             const savedSessionId = localStorage.getItem(SESSION_KEY);
@@ -3835,6 +4412,9 @@ Trả về JSON thuần túy đúng cấu trúc sau:
             }
             document.getElementById('sim-technique-guide').innerHTML = techGuides['line'];
             updateSimParams();
+            calcVoltByHandSpeed();
+            drawColorWheel();
+            calculateOpaqueGrey();
             calculateGreywash();
             syncLiveApprovalAndStudents();
         });
