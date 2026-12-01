@@ -257,38 +257,34 @@
         <!-- TAB 1: KHÓA HỌC & TRẮC NGHIỆM -->
         <section id="view-curriculum" class="tab-view space-y-4 max-w-xl mx-auto">
             
-            <!-- Thanh chọn Tuần nhanh kiểu Mobile Drawer Toggle -->
+            <!-- Thanh hiển thị Tuần học hiện tại (Tự động đổi bài theo tiến độ) -->
             <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 shadow-lg">
-                <button onclick="toggleWeekDrawer()" class="w-full flex items-center justify-between text-left">
+                <div class="w-full flex items-center justify-between text-left">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span id="current-week-pill" class="px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 text-xs font-extrabold shrink-0">Tuần 1</span>
                         <span id="current-week-short-title" class="text-sm font-bold text-white truncate">Giới thiệu ngành & nguyên lý xăm</span>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0 ml-2">
-                        <span class="text-[11px] text-amber-400 font-semibold">Đổi bài</span>
-                        <i id="drawer-chevron" class="fa-solid fa-chevron-down text-xs text-zinc-400 transition-transform"></i>
+                    <div class="flex items-center gap-1.5 shrink-0 ml-2 px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                        <i class="fa-solid fa-wand-magic-sparkles text-[10px] text-emerald-400"></i>
+                        <span class="text-[10px] text-emerald-300 font-bold">Tự động chuyển bài</span>
                     </div>
-                </button>
-
-                <!-- Danh sách 16 Tuần xổ xuống -->
-                <div id="week-drawer-list" class="hidden mt-3 pt-3 border-t border-zinc-800 max-h-72 overflow-y-auto space-y-1.5">
-                    <!-- JS render -->
                 </div>
+                <div id="week-drawer-list" class="hidden"></div>
             </div>
 
-            <!-- Banner Cảnh Báo Phạt -->
+            <!-- Banner Cảnh Báo Phạt Đọc Lại Bài -->
             <div id="penalty-banner" class="hidden bg-red-950/90 border-2 border-red-500 penalty-glow rounded-2xl p-3.5 flex flex-col gap-3 shadow-xl">
                 <div class="flex items-start gap-3">
                     <div class="w-9 h-9 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center text-lg shrink-0 mt-0.5">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <i class="fa-solid fa-book-open-reader"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-red-300 text-xs uppercase tracking-wider">Bị Khóa Tiến Độ - Phạt Luyện Da Giả!</h3>
-                        <p id="penalty-reason" class="text-xs text-red-100/90 mt-1 leading-relaxed">Bạn vừa trả lời sai lý thuyết. Bắt buộc luyện tay trên da giả và chụp ảnh nộp bài để mở khóa.</p>
+                        <h3 class="font-bold text-red-300 text-xs uppercase tracking-wider">Phạt Đọc Lại Phần Đọc Của Bài!</h3>
+                        <p id="penalty-reason" class="text-xs text-red-100/90 mt-1 leading-relaxed">Bạn vừa trả lời sai câu hỏi. Hệ thống đã đặt lại phần đọc của tuần này — hãy đọc kỹ và tích xác nhận lại toàn bộ các mục đọc để tiếp tục trả lời câu hỏi.</p>
                     </div>
                 </div>
-                <button onclick="switchTab('fakeskin')" class="w-full py-2.5 bg-red-600 active:bg-red-700 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-2 shadow-lg">
-                    <i class="fa-solid fa-camera"></i> Mở Camera Nộp Bài Da Giả
+                <button onclick="scrollToReadingSection()" class="w-full py-2.5 bg-red-600 active:bg-red-700 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-arrow-up"></i> Đọc Lại Phần Bài Đọc Ngay
                 </button>
             </div>
 
@@ -2429,6 +2425,13 @@
 
         let autoAdvanceTimer = null;
 
+        function scrollToReadingSection() {
+            const lessonCard = document.getElementById('lesson-card');
+            if (lessonCard) {
+                lessonCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
         function selectWeek(weekNum, autoCloseDrawer = false) {
             if (autoAdvanceTimer) {
                 clearTimeout(autoAdvanceTimer);
@@ -2455,7 +2458,7 @@
 
             const statusBadge = document.getElementById('lesson-status-badge');
             if (isPenalized) {
-                statusBadge.innerHTML = '<span class="text-red-400 font-bold"><i class="fa-solid fa-lock"></i> Đang bị phạt</span>';
+                statusBadge.innerHTML = '<span class="text-red-400 font-bold"><i class="fa-solid fa-book-open-reader"></i> Phạt đọc lại bài</span>';
             } else if (isCompleted) {
                 statusBadge.innerHTML = '<span class="text-emerald-400 font-bold"><i class="fa-solid fa-check-double"></i> Đã đạt</span>';
             } else {
@@ -2465,14 +2468,14 @@
             const penaltyBanner = document.getElementById('penalty-banner');
             if (isPenalized) {
                 penaltyBanner.classList.remove('hidden');
-                document.getElementById('penalty-reason').textContent = `Sai lý thuyết Tuần ${weekNum}. Hãy tập da giả và chụp ảnh nộp bài để mở khóa!`;
+                document.getElementById('penalty-reason').textContent = `Bạn vừa trả lời sai câu hỏi Tuần ${weekNum}. Bắt buộc đọc kỹ lại toàn bộ ${data.readingSections.length} mục bài đọc và tích xác nhận lại từng mục để mở lại câu hỏi!`;
             } else {
                 penaltyBanner.classList.add('hidden');
             }
 
             document.getElementById('fakeskin-task-desc').textContent = `[Tuần ${weekNum} - ${data.title}]: ${data.fakeskinTask}`;
 
-            const readyForQuiz = isLessonRead(data.week);
+            const readyForQuiz = isLessonRead(data.week) && !isPenalized;
             document.getElementById('quiz-card').classList.toggle('hidden', !readyForQuiz);
             renderQuizDots(data);
             if (readyForQuiz) renderQuestion(data, 0);
@@ -2512,11 +2515,21 @@
                 state.readSections[weekNum] = list.filter(i => i !== sectionIndex);
                 state.completedWeeks = (state.completedWeeks || []).filter(w => w !== weekNum);
             }
-            saveState();
+
             const data = curriculumData.find(w => w.week === weekNum);
             const count = state.readSections[weekNum].length;
             document.getElementById('reading-progress').textContent = `ĐÃ HỌC ${count}/${data.readingSections.length} MỤC • ${Math.round(count / data.readingSections.length * 100)}%`;
+
             const ready = isLessonRead(weekNum);
+            if (ready && state.penalizedWeeks[weekNum]) {
+                delete state.penalizedWeeks[weekNum];
+                document.getElementById('penalty-banner').classList.add('hidden');
+                const statusBadge = document.getElementById('lesson-status-badge');
+                statusBadge.innerHTML = '<span class="text-amber-400"><i class="fa-solid fa-fire"></i> Đã đọc lại - Làm lại câu hỏi</span>';
+                renderWeekList();
+            }
+
+            saveState();
             document.getElementById('quiz-card').classList.toggle('hidden', !ready);
             if (ready) {
                 document.getElementById('quiz-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2617,15 +2630,14 @@
 
                 if (isLastQuestion) {
                     const nextLabel = nextWeek
-                        ? `Hoàn thành hết câu hỏi Tuần ${weekNum}! Đang tự động chuyển sang <strong>Tuần ${nextWeek}</strong>...`
-                        : `Xuất sắc! Bạn đã trả lời hết toàn bộ câu hỏi của khóa 16 tuần.`;
+                        ? `Hoàn thành hết câu hỏi Tuần ${weekNum}! Hệ thống đang tự động chuyển sang bài tập <strong>Tuần ${nextWeek}</strong>...`
+                        : `Xuất sắc! Bạn đã hoàn thành toàn bộ chương trình 16 tuần.`;
 
                     feedbackDiv.className = "mt-3.5 p-3 rounded-xl text-xs bg-emerald-950/80 border border-emerald-400 text-emerald-100 leading-relaxed";
                     feedbackDiv.innerHTML = `
                         <strong><i class="fa-solid fa-circle-check text-emerald-400"></i> Chính xác!</strong> ${qObj.explain}
-                        <div class="mt-2 pt-2 border-t border-emerald-500/30 font-bold text-amber-300 flex items-center justify-between gap-2">
-                            <span><i class="fa-solid fa-forward-step mr-1"></i>${nextLabel}</span>
-                            ${nextWeek ? `<button onclick="selectWeek(${nextWeek}, false)" class="px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 text-[11px] font-extrabold shrink-0">Đổi ngay</button>` : ''}
+                        <div class="mt-2 pt-2 border-t border-emerald-500/30 font-bold text-amber-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-forward-step"></i><span>${nextLabel}</span>
                         </div>
                     `;
                     feedbackDiv.classList.remove('hidden');
@@ -2636,36 +2648,61 @@
                                 selectWeek(nextWeek, false);
                                 document.getElementById('app-scroll-container').scrollTop = 0;
                             }
-                        }, 1400);
+                        }, 1500);
                     }
                 } else {
+                    const nextQ = qIdx + 1;
                     feedbackDiv.className = "mt-3.5 p-3 rounded-xl text-xs bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 leading-relaxed";
-                    feedbackDiv.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-400"></i> Chính xác!</strong> ${qObj.explain}`;
+                    feedbackDiv.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-400"></i> Chính xác!</strong> ${qObj.explain} <span class="block mt-1 text-amber-300 font-semibold"><i class="fa-solid fa-angles-right mr-1"></i>Tự động chuyển sang Câu ${nextQ + 1}...</span>`;
                     feedbackDiv.classList.remove('hidden');
+
+                    autoAdvanceTimer = setTimeout(() => {
+                        if (state.currentWeek === weekNum && state.currentQIndex === qIdx) {
+                            state.currentQIndex = nextQ;
+                            renderQuizDots(data);
+                            renderQuestion(data, nextQ);
+                        }
+                    }, 1200);
                 }
             } else {
                 clickedBtn.classList.remove('border-zinc-800', 'bg-zinc-950');
                 clickedBtn.classList.add('border-red-500', 'bg-red-950/60', 'text-red-200');
 
+                state.penalizedWeeks[weekNum] = true;
+                if (!state.readSections) state.readSections = {};
+                state.readSections[weekNum] = [];
+                state.completedWeeks = (state.completedWeeks || []).filter(w => w !== weekNum);
+                state.currentQIndex = 0;
+                saveState();
+
                 feedbackDiv.className = "mt-3.5 p-3 rounded-xl text-xs bg-red-950/80 border border-red-500 text-red-200 leading-relaxed";
                 feedbackDiv.innerHTML = `
-                    <strong><i class="fa-solid fa-circle-xmark text-red-400"></i> Sai rồi! Đã kích hoạt phạt da giả!</strong><br>
+                    <strong><i class="fa-solid fa-book-open-reader text-red-400"></i> Sai rồi! Phạt đọc lại phần đọc của bài đọc!</strong><br>
                     ${qObj.explain}<br>
-                    <button onclick="switchTab('fakeskin')" class="mt-2.5 w-full py-2 bg-red-600 text-white font-bold rounded-lg text-xs">
-                        Mở Camera Chụp Bài Da Giả Ngay <i class="fa-solid fa-arrow-right ml-1"></i>
+                    <span class="block mt-1.5 text-amber-300 font-semibold">Toàn bộ mục đọc Tuần ${weekNum} đã bị đặt lại. Hãy đọc kỹ và tích xác nhận lại từ đầu để mở khóa câu hỏi.</span>
+                    <button onclick="scrollToReadingSection()" class="mt-2.5 w-full py-2 bg-red-600 text-white font-bold rounded-lg text-xs">
+                        Đọc Lại Phần Bài Đọc Ngay <i class="fa-solid fa-arrow-up ml-1"></i>
                     </button>
                 `;
                 feedbackDiv.classList.remove('hidden');
 
-                state.penalizedWeeks[weekNum] = true;
-                saveState();
+                renderLessonReading(data);
                 renderWeekList();
+                document.getElementById('lesson-status-badge').innerHTML = '<span class="text-red-400 font-bold"><i class="fa-solid fa-book-open-reader"></i> Phạt đọc lại bài</span>';
+                document.getElementById('penalty-reason').textContent = `Bạn vừa trả lời sai câu hỏi Tuần ${weekNum}. Bắt buộc đọc kỹ lại toàn bộ ${data.readingSections.length} mục bài đọc và tích xác nhận lại từng mục để mở lại câu hỏi!`;
                 document.getElementById('penalty-banner').classList.remove('hidden');
+
+                autoAdvanceTimer = setTimeout(() => {
+                    if (state.penalizedWeeks[weekNum]) {
+                        document.getElementById('quiz-card').classList.add('hidden');
+                        scrollToReadingSection();
+                    }
+                }, 1800);
             }
         }
 
         // ==========================================
-        // 4. PHÂN TÍCH ẢNH DA GIẢ (TÍCH HỢP GEMINI VISION API + FALLBACK)
+        // 4. PHÂN TÍCH ẢNH DA GIẢ CHUẨN MASTER TATTOO (GEMINI VISION AI + PHÂN TÍCH VI MÔ PIXEL)
         // ==========================================
         let uploadedImageData = null;
         let uploadedImageMime = 'image/jpeg';
@@ -2689,8 +2726,8 @@
                 const img = new Image();
                 img.onload = function () {
                     const c = document.createElement('canvas');
-                    const w = 160;
-                    const h = Math.max(90, Math.round((img.height / img.width) * w));
+                    const w = 240;
+                    const h = Math.max(135, Math.round((img.height / img.width) * w));
                     c.width = w;
                     c.height = h;
                     const ctx = c.getContext('2d');
@@ -2699,8 +2736,15 @@
 
                     let lumSum = 0;
                     let lumSqSum = 0;
-                    let darkPixels = 0;
+                    let deepBlackPixels = 0;   // Mực no đen đặc (l < 52)
+                    let midTonePixels = 0;     // Vùng chuyển sắc / greywash (52 <= l < 135)
+                    let haloBleedPixels = 0;   // Vùng quầng mờ quanh rãnh mực
+                    let highlightGlare = 0;    // Vùng lóa dầu/vaseline (l > 242)
                     let edgeEnergy = 0;
+                    let edgeCount = 0;
+                    let lineContinuityHits = 0;
+                    let inkPixelCount = 0;
+
                     const total = w * h;
                     const lumArr = new Float32Array(total);
 
@@ -2709,33 +2753,70 @@
                         lumArr[i] = l;
                         lumSum += l;
                         lumSqSum += l * l;
-                        if (l < 75) darkPixels++;
-                    }
-
-                    for (let y = 0; y < h - 1; y++) {
-                        for (let x = 0; x < w - 1; x++) {
-                            const idx = y * w + x;
-                            const gx = Math.abs(lumArr[idx + 1] - lumArr[idx]);
-                            const gy = Math.abs(lumArr[idx + w] - lumArr[idx]);
-                            edgeEnergy += (gx + gy) * 0.5;
-                        }
+                        if (l < 52) deepBlackPixels++;
+                        else if (l < 135) midTonePixels++;
+                        if (l > 242) highlightGlare++;
                     }
 
                     const mean = lumSum / total;
                     const variance = Math.max(0, (lumSqSum / total) - (mean * mean));
                     const stdDev = Math.sqrt(variance);
-                    const darkRatio = darkPixels / total;
-                    const sharpness = edgeEnergy / Math.max(1, (w - 1) * (h - 1));
+
+                    // Phân tích biên nét (Edge crispness), quầng loang mực (Halo/Blowout) & độ liền mạch hạt mực
+                    for (let y = 1; y < h - 1; y++) {
+                        for (let x = 1; x < w - 1; x++) {
+                            const idx = y * w + x;
+                            const cur = lumArr[idx];
+                            const gx = Math.abs(lumArr[idx + 1] - lumArr[idx - 1]) * 0.5;
+                            const gy = Math.abs(lumArr[idx + w] - lumArr[idx - w]) * 0.5;
+                            const grad = Math.hypot(gx, gy);
+
+                            if (cur < 120) {
+                                inkPixelCount++;
+                                edgeEnergy += grad;
+                                edgeCount++;
+
+                                // Kiểm tra tính liên tục của đường nét (ít nhất 2 hàng xóm cùng tông mực)
+                                let linkedNeighbors = 0;
+                                if (lumArr[idx - 1] < 125) linkedNeighbors++;
+                                if (lumArr[idx + 1] < 125) linkedNeighbors++;
+                                if (lumArr[idx - w] < 125) linkedNeighbors++;
+                                if (lumArr[idx + w] < 125) linkedNeighbors++;
+                                if (lumArr[idx - w - 1] < 125) linkedNeighbors++;
+                                if (lumArr[idx + w + 1] < 125) linkedNeighbors++;
+                                if (linkedNeighbors >= 2) lineContinuityHits++;
+                            } else if (cur >= 120 && cur < 168 && grad < 14) {
+                                // Vùng chuyển xám phẳng thiếu chuyển sắc rõ -> dấu hiệu mực lem bề mặt hoặc quầng loang
+                                haloBleedPixels++;
+                            }
+                        }
+                    }
+
+                    const deepBlackRatio = (deepBlackPixels / total) * 100;
+                    const midToneRatio = (midTonePixels / total) * 100;
+                    const glareRatio = (highlightGlare / total) * 100;
+                    const bleedRatio = (haloBleedPixels / total) * 100;
+                    const edgeCrispness = edgeCount > 0 ? (edgeEnergy / edgeCount) : 0;
+                    const continuityScore = inkPixelCount > 0 ? (lineContinuityHits / inkPixelCount) * 100 : 0;
 
                     resolve({
                         width: img.width,
                         height: img.height,
+                        meanBrightness: Number(mean.toFixed(1)),
                         stdDev: Number(stdDev.toFixed(1)),
-                        darkRatio: Number((darkRatio * 100).toFixed(1)),
-                        sharpness: Number(sharpness.toFixed(1))
+                        deepBlackRatio: Number(deepBlackRatio.toFixed(1)),
+                        midToneRatio: Number(midToneRatio.toFixed(1)),
+                        glareRatio: Number(glareRatio.toFixed(1)),
+                        bleedRatio: Number(bleedRatio.toFixed(1)),
+                        edgeCrispness: Number(edgeCrispness.toFixed(1)),
+                        continuityScore: Number(continuityScore.toFixed(1))
                     });
                 };
-                img.onerror = () => resolve({ width: 0, height: 0, stdDev: 0, darkRatio: 0, sharpness: 0 });
+                img.onerror = () => resolve({
+                    width: 0, height: 0, meanBrightness: 0, stdDev: 0,
+                    deepBlackRatio: 0, midToneRatio: 0, glareRatio: 0,
+                    bleedRatio: 0, edgeCrispness: 0, continuityScore: 0
+                });
                 img.src = dataUrl;
             });
         }
@@ -2747,7 +2828,7 @@
 
             if (!uploadedImageData) {
                 resultBox.innerHTML = `<div class="p-3 rounded-xl bg-amber-950/50 border border-amber-500/40 text-amber-300 text-xs">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Bạn chưa chụp hoặc chọn ảnh bài tập! Hãy tải ảnh rõ nét để Art chấm bài.
+                    <i class="fa-solid fa-triangle-exclamation"></i> Bạn chưa chụp hoặc chọn ảnh da giả! Hãy chụp cận cảnh rõ nét để Master soi kỹ thuật.
                 </div>`;
                 return;
             }
@@ -2757,29 +2838,35 @@
             const metrics = await inspectImageMetrics(uploadedImageData);
 
             if (apiKey) {
-                resultBox.innerHTML = `<div class="text-center py-6 text-cyan-400 text-xs"><i class="fa-solid fa-spinner fa-spin text-xl mb-2"></i><br>Art Director đang soi chi tiết nét đi, độ ăn mực, nhịp bóng và bố cục...</div>`;
+                resultBox.innerHTML = `<div class="text-center py-6 text-cyan-400 text-xs"><i class="fa-solid fa-microscope fa-spin text-xl mb-2"></i><br>Master Tattoo đang soi kính lúp từng rãnh kim, độ khít hạt mực, điểm nối nét và độ sạch bề mặt da giả...</div>`;
                 try {
                     const base64Content = uploadedImageData.split(',')[1];
-                    const promptText = `Bạn là Art Director & Master Tattoo Instructor khắt khe tại B-Tattoo Academy. Hãy chấm bài thực hành của học viên ở Tuần ${currentWeek} (${weekData.title}).
+                    const promptText = `Bạn là Master Tattoo Artist & Giám khảo chuyên môn thực chiến tại B-Tattoo Academy với hơn 10 năm kinh nghiệm soi kỹ thuật trên da giả và da người.
+Hãy chấm ảnh thực hành của học viên ở Tuần ${currentWeek} (${weekData.title}).
 Đề bài tuần này: "${weekData.fakeskinTask}".
-Học viên chọn mô tả: "${symptom}".
+Học viên mô tả thêm: "${symptom}".
 
-Hãy đánh giá nghiêm túc, công bằng và sát sao như một Art thực thụ:
-- Không tâng bốc hay cho điểm dễ dãi nếu nét đứt/run, thiếu tương phản, sai đề bài, ảnh mờ/chụp xa khó soi chi tiết, hoặc có dấu hiệu cày da/blowout/trôi mực.
-- Chấm điểm từng tiêu chí (thang 10) và tổng điểm trung bình (chỉ đạt khi tổng điểm >= 7.5 và không có lỗi kỹ thuật nghiêm trọng).
+Hãy soi và phân tích như một Master Tattoo thực thụ đang cầm kính lúp kiểm tra miếng da giả của đệ tử:
+1. Kiểm tra tính xác thực & chất lượng ảnh: Nếu ảnh không phải bài tập xăm/vẽ/da giả, hoặc ảnh chụp quá xa, rung mờ, lóa bóng dầu vaseline làm che khuất rãnh kim -> Đánh rớt ngay và yêu cầu lau sạch vaseline + chụp cận rõ nét.
+2. Soi kỹ thuật chuyên sâu:
+   - Đi nét (Linework): Độ căng và sắc của biên nét, điểm bắt đầu/kết thúc (tapering), chỗ nối nét có bị đọng cục mực (dot/blob) hay hở đứt không, có bị rung sóng hay cày rách cao su da giả không.
+   - Độ sâu & Bề mặt (Depth & Surface): Mực có nằm gọn trong rãnh (saturation) hay bị nông trôi mực, hay đâm quá sâu làm rách toác mép da giả / loang quầng mực.
+   - Đổ bóng / Phối sắc (Shading / Contrast): Độ chuyển sắc từ tối sang sáng có mượt hay bị sọc rãnh (streaky), mật độ hạt whip/pendulum có đều nhịp không, khoảng thở (negative space) có hợp lý không.
+   - Bám sát đề bài Tuần ${currentWeek}: Có làm đúng nội dung bài tập yêu cầu không.
+3. Nguyên tắc chấm điểm nghiêm khắc: Không khen xã giao, chỉ cho ĐẠT ("passed": true) khi tổng điểm >= 7.5/10 và không mắc lỗi kỹ thuật nghiêm trọng (blowout/rách da, đứt nét nặng, lem bẩn bề mặt, sai đề).
 
-Trả về JSON thuần túy theo cấu trúc:
+Trả về JSON thuần túy đúng cấu trúc sau:
 {
-  "passed": true/false,
-  "score": "7.8 / 10",
-  "title": "ĐẠT CHUẨN ART" hoặc "CHƯA ĐẠT - CẦN SỬA NGAY",
+  "passed": true hoặc false,
+  "score": "8.2 / 10",
+  "title": "ĐẠT CHUẨN MASTER" hoặc "CHƯA ĐẠT - SỬA LỖI NGAY",
   "criteria": {
-    "line_or_shading": "Điểm + nhận xét độ đều nét / chuyển sắc / độ no mực",
-    "depth_and_skin": "Điểm + nhận xét độ sâu / độ sạch da / không rách hoặc nhòe",
-    "composition_task": "Điểm + nhận xét mức độ bám sát đề bài tuần & bố cục"
+    "line_saturation": "Điểm/10 + Soi chi tiết độ sắc biên nét, độ no mực và điểm nối nét",
+    "depth_cleanliness": "Điểm/10 + Soi độ sâu rãnh kim, tình trạng rách da giả và độ sạch sau lau vaseline",
+    "shading_composition": "Điểm/10 + Soi độ chuyển sắc/nhịp bóng, tương phản và độ bám sát đề bài Tuần ${currentWeek}"
   },
-  "critique": "Nhận xét thẳng thắn như một Art thực thụ (2-3 câu).",
-  "action_fix": "Chỉnh cụ thể thông số nào ở lần tập tiếp theo (Volt, độ nhô kim, góc nghiêng, lực căng da, tốc độ tay)."
+  "master_diagnosis": "Chẩn đoán trực diện của Master Tattoo về thói quen cầm máy/tốc độ tay/góc kim gây ra kết quả trên ảnh (2-3 câu sắc bén).",
+  "machine_prescription": "Kê đơn chỉnh thông số cụ thể cho lần kéo kim tiếp theo: Volt (V), độ nhô kim (mm), góc nghiêng máy (°), lực căng da & nhịp di chuyển tay."
 }`;
 
                     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -2813,52 +2900,101 @@ Trả về JSON thuần túy theo cấu trúc:
                     }
 
                     const boxStyle = parsed.passed
-                        ? "p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-emerald-100 space-y-2"
-                        : "p-3.5 rounded-xl bg-red-950/55 border border-red-500/50 text-red-100 space-y-2";
+                        ? "p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-emerald-100 space-y-2.5"
+                        : "p-3.5 rounded-xl bg-red-950/55 border border-red-500/50 text-red-100 space-y-2.5";
                     const headColor = parsed.passed ? "text-emerald-400" : "text-red-400";
 
                     resultBox.innerHTML = `
                         <div class="${boxStyle}">
                             <div class="flex items-center justify-between font-extrabold ${headColor}">
                                 <span><i class="fa-solid ${parsed.passed ? 'fa-medal' : 'fa-triangle-exclamation'}"></i> ${parsed.title}</span>
-                                <span class="px-2 py-0.5 rounded-md bg-zinc-950/80 text-amber-300 text-xs">${parsed.score}</span>
+                                <span class="px-2.5 py-0.5 rounded-md bg-zinc-950/90 text-amber-300 text-xs border border-amber-500/30">${parsed.score}</span>
                             </div>
-                            <div class="bg-zinc-950/70 rounded-lg p-2.5 space-y-1.5 text-[11px] border border-zinc-800/80">
-                                <p>• <strong>Nét / Bóng / Mực:</strong> ${c.line_or_shading || 'Cần kiểm tra lại'}</p>
-                                <p>• <strong>Độ sâu & Bề mặt:</strong> ${c.depth_and_skin || 'Cần kiểm tra lại'}</p>
-                                <p>• <strong>Bám sát đề bài:</strong> ${c.composition_task || 'Cần kiểm tra lại'}</p>
+                            <div class="bg-zinc-950/80 rounded-xl p-3 space-y-2 text-[11px] border border-zinc-800">
+                                <p>• <strong class="text-amber-300">1. Biên nét & Độ no mực:</strong> ${c.line_saturation || 'Cần kiểm tra lại'}</p>
+                                <p>• <strong class="text-cyan-300">2. Độ sâu rãnh & Bề mặt da:</strong> ${c.depth_cleanliness || 'Cần kiểm tra lại'}</p>
+                                <p>• <strong class="text-purple-300">3. Sắc độ bóng & Bố cục đề:</strong> ${c.shading_composition || 'Cần kiểm tra lại'}</p>
                             </div>
-                            <p>• <strong>Góc nhìn Art:</strong> ${parsed.critique}</p>
-                            <p>• <strong>Chỉnh thông số ngay:</strong> ${parsed.action_fix}</p>
-                            ${parsed.passed ? `<div class="mt-2 p-2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold rounded-lg text-center text-[11px]">Đã mở khóa / cập nhật tiến độ Tuần ${currentWeek}</div>` : ''}
+                            <div class="bg-zinc-950/50 rounded-xl p-2.5 border border-zinc-800/70 space-y-1.5 text-[11px]">
+                                <p><strong class="text-white"><i class="fa-solid fa-stethoscope text-amber-400 mr-1"></i>Chẩn đoán của Master:</strong> ${parsed.master_diagnosis || parsed.critique}</p>
+                                <p><strong class="text-emerald-300"><i class="fa-solid fa-sliders mr-1"></i>Kê đơn chỉnh máy & tay:</strong> ${parsed.machine_prescription || parsed.action_fix}</p>
+                            </div>
+                            ${parsed.passed ? `<div class="p-2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold rounded-lg text-center text-[11px]">Đã nghiệm thu đạt chuẩn Tuần ${currentWeek}</div>` : ''}
                         </div>
                     `;
                     return;
                 } catch (err) {
-                    // Chuyển sang bộ chấm phân tích ảnh cục bộ sát sao nếu API lỗi
+                    // Fallback sang bộ phân tích kỹ thuật vi mô cục bộ nếu API lỗi/hết hạn mức
                 }
             }
 
-            resultBox.innerHTML = `<div class="text-center py-6 text-amber-400 text-xs"><i class="fa-solid fa-spinner fa-spin text-xl mb-2"></i><br>Đang phân tích độ sắc nét, tương phản và lỗi kỹ thuật...</div>`;
+            resultBox.innerHTML = `<div class="text-center py-6 text-amber-400 text-xs"><i class="fa-solid fa-microscope fa-spin text-xl mb-2"></i><br>Master đang quét vi mô biên nét, độ no mực đen, độ lóa dầu và rãnh kim...</div>`;
 
             setTimeout(() => {
-                const isLowResOrBlurry = (metrics.width > 0 && metrics.width < 400) || metrics.sharpness < 6.5 || metrics.stdDev < 22;
+                // Đánh giá 3 trục kỹ thuật dựa trên dữ liệu quang học thực tế của ảnh chụp
+                const isTooBlurryOrFar = (metrics.width > 0 && metrics.width < 420) || metrics.edgeCrispness < 13.5 || metrics.stdDev < 22;
+                const isTooGlaryOrDirty = metrics.glareRatio > 14 || metrics.bleedRatio > 38;
+                const isInkTooFaint = metrics.deepBlackRatio < 1.2 && metrics.midToneRatio < 4.5;
 
-                if (symptom === 'auto' && isLowResOrBlurry) {
+                // Tính điểm từng tiêu chí (thang 10)
+                const lineScore = Math.min(9.4, Math.max(4.0, Number((4.5 + (metrics.edgeCrispness / 6.5) + (metrics.continuityScore / 45)).toFixed(1))));
+                const depthScore = Math.min(9.3, Math.max(4.0, Number((8.6 - (metrics.bleedRatio * 0.08) - (metrics.glareRatio * 0.12) + (metrics.deepBlackRatio > 1.5 ? 0.5 : -0.6)).toFixed(1))));
+                const contrastScore = Math.min(9.4, Math.max(4.2, Number((4.8 + (metrics.stdDev / 16) + (metrics.midToneRatio > 3 ? 0.6 : 0)).toFixed(1))));
+                const avgScore = Number(((lineScore + depthScore + contrastScore) / 3).toFixed(1));
+
+                if (symptom === 'auto' && isTooBlurryOrFar) {
                     resultBox.innerHTML = `
-                        <div class="p-3.5 rounded-xl bg-amber-950/65 border border-amber-500/50 text-amber-100 space-y-2">
-                            <div class="flex items-center justify-between font-extrabold text-amber-400">
-                                <span><i class="fa-solid fa-eye-slash"></i> CHƯA ĐỦ DỮ LIỆU ĐỂ ĐẠT (5.5 / 10)</span>
-                                <span class="text-[11px] text-zinc-300">Độ nét: ${metrics.sharpness}</span>
+                        <div class="p-3.5 rounded-xl bg-red-950/55 border border-red-500/50 text-red-100 space-y-2.5">
+                            <div class="flex items-center justify-between font-extrabold text-red-400">
+                                <span><i class="fa-solid fa-eye-slash"></i> CHƯA ĐẠT - ẢNH CHƯA ĐỦ ĐỘ NÉT SOI KIM</span>
+                                <span class="px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300 text-xs">${Math.min(5.8, avgScore)} / 10</span>
                             </div>
-                            <p>• <strong>Nhận xét Art:</strong> Ảnh chụp còn hơi mờ, thiếu tương phản hoặc chụp xa nên chưa soi rõ độ khít hạt mực và rãnh kim.</p>
-                            <p>• <strong>Chỉnh thông số ngay:</strong> Chụp cận sát bài hơn dưới ánh sáng trắng đều, khóa nét vào vùng nét/bóng chính và chọn đúng tình trạng bạn đang gặp.</p>
+                            <div class="bg-zinc-950/80 rounded-xl p-2.5 space-y-1.5 text-[11px] border border-zinc-800">
+                                <p>• <strong>Độ sắc biên nét:</strong> ${lineScore}/10 (Độ gắt cạnh: ${metrics.edgeCrispness} — chưa thấy rõ từng lỗ kim).</p>
+                                <p>• <strong>Tương phản sáng/tối:</strong> ${contrastScore}/10 (Độ lệch chuẩn: ${metrics.stdDev}).</p>
+                            </div>
+                            <p>• <strong>Chẩn đoán của Master:</strong> Ảnh chụp còn xa, rung tay hoặc thiếu sáng nên không soi được độ khít hạt mực và mép rãnh da giả. Master không bao giờ chấm đạt một bức ảnh mờ.</p>
+                            <p>• <strong>Kê đơn chụp nghiệm thu:</strong> Lau sạch vaseline bằng khăn giấy khô, đặt miếng da giả dưới đèn ánh sáng trắng trực diện, đưa camera cách bề mặt 15–20cm và chạm lấy nét vào cụm nét chính rồi chụp lại.</p>
                         </div>
                     `;
                     return;
                 }
 
-                if ((symptom === 'good' || symptom === 'auto') && !isLowResOrBlurry) {
+                if (symptom === 'auto' && isTooGlaryOrDirty) {
+                    resultBox.innerHTML = `
+                        <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2.5">
+                            <div class="flex items-center justify-between font-extrabold text-amber-400">
+                                <span><i class="fa-solid fa-droplet-slash"></i> CHƯA ĐẠT - BỀ MẶT LEM MỰC HOẶC LÓA VASELINE</span>
+                                <span class="px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300 text-xs">${Math.min(6.2, avgScore)} / 10</span>
+                            </div>
+                            <div class="bg-zinc-950/80 rounded-xl p-2.5 space-y-1.5 text-[11px] border border-zinc-800">
+                                <p>• <strong>Độ sạch bề mặt:</strong> ${depthScore}/10 (Vùng lóa bóng: ${metrics.glareRatio}% • Vùng xám lem: ${metrics.bleedRatio}%).</p>
+                            </div>
+                            <p>• <strong>Chẩn đoán của Master:</strong> Bề mặt da giả đang dính màng dầu vaseline phản sáng hoặc mực thừa chưa lau sạch quanh rãnh kim, dễ che giấu lỗi trôi mực và xước da.</p>
+                            <p>• <strong>Kê đơn xử lý:</strong> Thoa một lớp vaseline mỏng hòa tan mực thừa trên bề mặt, dùng khăn giấy thấm sạch khô ráo rồi nghiêng góc đèn tránh phản chiếu trước khi chụp lại.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (symptom === 'auto' && isInkTooFaint) {
+                    resultBox.innerHTML = `
+                        <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2.5">
+                            <div class="flex items-center justify-between font-extrabold text-amber-400">
+                                <span><i class="fa-solid fa-circle-exclamation"></i> CHƯA ĐẠT - MẬT ĐỘ MỰC NO QUÁ THẤP</span>
+                                <span class="px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300 text-xs">5.4 / 10</span>
+                            </div>
+                            <div class="bg-zinc-950/80 rounded-xl p-2.5 space-y-1.5 text-[11px] border border-zinc-800">
+                                <p>• <strong>Mật độ mực đen đặc:</strong> ${metrics.deepBlackRatio}% (Quá nhạt, thiếu độ tương phản giữ nét).</p>
+                            </div>
+                            <p>• <strong>Chẩn đoán của Master:</strong> Lượng sắc tố đọng trong rãnh da giả quá ít — dấu hiệu đi kim quá nông, tốc độ kéo tay vượt quá nhịp đập máy hoặc đầu cartridge bị nghẽn mực.</p>
+                            <p>• <strong>Kê đơn chỉnh máy & tay:</strong> Tăng độ nhô kim thêm +0.25mm (đạt mức 1.5–1.8mm), kiểm tra lỗ thoát mực đầu đạn, hạ tốc độ kéo tay chậm lại 20% ở mức 7.5–8.0V.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if ((symptom === 'good' || symptom === 'auto') && avgScore >= 7.2) {
                     const wasPenalized = !!state.penalizedWeeks[currentWeek];
                     delete state.penalizedWeeks[currentWeek];
                     if (!state.completedWeeks.includes(currentWeek)) {
@@ -2868,60 +3004,78 @@ Trả về JSON thuần túy theo cấu trúc:
                     renderWeekList();
                     selectWeek(currentWeek, false);
 
-                    const scoreVal = metrics.sharpness >= 12 ? "8.8 / 10" : "8.0 / 10";
                     resultBox.innerHTML = `
-                        <div class="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-emerald-100 space-y-2">
+                        <div class="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-emerald-100 space-y-2.5">
                             <div class="flex items-center justify-between font-extrabold text-emerald-400">
-                                <span><i class="fa-solid fa-medal"></i> ĐẠT CHUẨN ART (${scoreVal})</span>
-                                <span class="text-[11px] text-emerald-300">Tương phản: ${metrics.stdDev}</span>
+                                <span><i class="fa-solid fa-medal"></i> ĐẠT CHUẨN MASTER</span>
+                                <span class="px-2.5 py-0.5 rounded-md bg-zinc-950/90 text-amber-300 text-xs border border-amber-500/30">${avgScore} / 10</span>
                             </div>
-                            <p>• <strong>Nét & Độ no mực:</strong> Đường đi liền mạch, mật độ mực tương phản rõ (${metrics.darkRatio}% vùng đậm), bề mặt sạch không nhòe vữa.</p>
-                            <p>• <strong>Góc nhìn Art:</strong> Đạt yêu cầu cho bước tập tiếp theo. Khi lên vật liệu cong hoặc tăng kích thước, vẫn giữ nhịp tay đều và không ép lực quá tay.</p>
-                            ${wasPenalized ? `<div class="mt-2 p-2.5 bg-emerald-500 text-zinc-950 font-extrabold rounded-lg text-center">🎉 Đã gỡ lệnh phạt Tuần ${currentWeek}!</div>` : ''}
+                            <div class="bg-zinc-950/80 rounded-xl p-3 space-y-1.5 text-[11px] border border-zinc-800">
+                                <p>• <strong class="text-amber-300">1. Biên nét & Độ no mực (${lineScore}/10):</strong> Độ gắt cạnh đạt ${metrics.edgeCrispness}, độ liền mạch hạt mực ${metrics.continuityScore}%, mực đen đặc chiếm ${metrics.deepBlackRatio}%.</p>
+                                <p>• <strong class="text-cyan-300">2. Độ sâu & Bề mặt da (${depthScore}/10):</strong> Rãnh mực gọn, không lộ quầng loang mực bất thường, bề mặt vệ sinh sạch sau lau.</p>
+                                <p>• <strong class="text-purple-300">3. Tương phản & Bố cục (${contrastScore}/10):</strong> Tương phản tổng thể ${metrics.stdDev}, dải sắc độ trung gian ${metrics.midToneRatio}% bám sát đề Tuần ${currentWeek}.</p>
+                            </div>
+                            <div class="bg-zinc-950/50 rounded-xl p-2.5 border border-zinc-800/70 space-y-1 text-[11px]">
+                                <p><strong class="text-white"><i class="fa-solid fa-stethoscope text-amber-400 mr-1"></i>Chẩn đoán của Master:</strong> Lực tay và nhịp di chuyển ổn định, hạt mực găm đều xuống rãnh mà không làm bầm rách bề mặt da giả.</p>
+                                <p><strong class="text-emerald-300"><i class="fa-solid fa-sliders mr-1"></i>Bước nâng cấp tiếp theo:</strong> Giữ nguyên thông số Volt/độ nhô kim hiện tại, thử cuốn miếng da giả lên bề mặt cong (chai trụ) để kiểm soát góc nghiêng cổ tay 60°–75° liên tục.</p>
+                            </div>
+                            ${wasPenalized ? `<div class="p-2 bg-emerald-500 text-zinc-950 font-extrabold rounded-lg text-center text-[11px]">Đã hoàn thành bài thực hành Tuần ${currentWeek}!</div>` : ''}
                         </div>
                     `;
                 } else if (symptom === 'shallow') {
                     resultBox.innerHTML = `
-                        <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2">
+                        <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2.5">
                             <div class="flex items-center justify-between font-extrabold text-amber-400">
-                                <span><i class="fa-solid fa-circle-exclamation"></i> LỖI NÔNG KIM / TRÔI MỰC (CHƯA ĐẠT)</span>
-                                <span>5.2 / 10</span>
+                                <span><i class="fa-solid fa-circle-exclamation"></i> CHƯA ĐẠT - NÔNG KIM / TRÔI MỰC</span>
+                                <span class="px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300 text-xs">5.2 / 10</span>
                             </div>
-                            <p>• <strong>Góc nhìn Art:</strong> Nét nhạt, đứt quãng hoặc dễ bay khi lau — đầu kim chưa đưa đủ lượng mực vào tầng đích.</p>
-                            <p>• <strong>Chỉnh thông số ngay:</strong> Tăng độ nhô kim thêm +0.2 đến +0.3mm (thường quanh 1.4–1.8mm tùy kim), giữ góc nghiêng ổn định 60°–75° và giảm nhẹ tốc độ kéo tay.</p>
+                            <div class="bg-zinc-950/80 rounded-xl p-2.5 space-y-1.5 text-[11px] border border-zinc-800">
+                                <p>• <strong>Soi kỹ thuật:</strong> Mực đen đặc chỉ đạt ${metrics.deepBlackRatio}%, biên nét thiếu độ gắt (${metrics.edgeCrispness}) — mực mới chỉ bám ở lớp biểu bì nông.</p>
+                            </div>
+                            <p>• <strong>Chẩn đoán của Master:</strong> Bạn đang nhấc nhẹ cổ tay ở giữa đường kéo hoặc để độ nhô kim quá ngắn vì sợ đâm sâu.</p>
+                            <p>• <strong>Kê đơn chỉnh máy & tay:</strong> Chỉnh độ nhô kim ra 1.5–1.8mm (riding the tube hoặc nhô cữ cố định), khóa cổ tay tì cạnh bàn tay trượt đều, giữ góc máy 65°–70° từ đầu đến cuối nét.</p>
                         </div>
                     `;
                 } else if (symptom === 'blowout') {
                     resultBox.innerHTML = `
-                        <div class="p-3.5 rounded-xl bg-red-950/60 border border-red-500/50 text-red-100 space-y-2">
+                        <div class="p-3.5 rounded-xl bg-red-950/60 border border-red-500/50 text-red-100 space-y-2.5">
                             <div class="flex items-center justify-between font-extrabold text-red-400">
-                                <span><i class="fa-solid fa-skull-crossbones"></i> LỖI SÂU KIM / NỞ MỰC & RÁCH DA (CHƯA ĐẠT)</span>
-                                <span>4.5 / 10</span>
+                                <span><i class="fa-solid fa-skull-crossbones"></i> CHƯA ĐẠT - SÂU KIM / NỞ MỰC & RÁCH DA</span>
+                                <span class="px-2 py-0.5 rounded-md bg-zinc-950 text-red-300 text-xs">4.3 / 10</span>
                             </div>
-                            <p>• <strong>Góc nhìn Art:</strong> Lỗi nặng — đường đi có dấu hiệu quá sâu, nhòe viền hoặc cày nát bề mặt. Nếu làm trên da thật sẽ nở mực hoặc sẹo.</p>
-                            <p>• <strong>Chỉnh thông số ngay:</strong> Giảm độ nhô kim ngay, tì cạnh bàn tay/ngón út làm cữ cố định độ sâu, tăng lực căng da đúng hướng và kiểm tra lại xem mũi kim có bị móc câu không.</p>
+                            <div class="bg-zinc-950/80 rounded-xl p-2.5 space-y-1.5 text-[11px] border border-zinc-800">
+                                <p>• <strong>Soi kỹ thuật:</strong> Mép rãnh mực bị toác/nhòe viền (vùng loang ${metrics.bleedRatio}%), lực đâm vượt quá ngưỡng trung bì an toàn.</p>
+                            </div>
+                            <p>• <strong>Chẩn đoán của Master:</strong> Lỗi nghiêm trọng nhất khi làm nghề — đâm lút mũi kim hoặc dựng máy quá đứng 90° kết hợp đi tay chậm ở Volt cao.</p>
+                            <p>• <strong>Kê đơn chỉnh máy & tay:</strong> Thu ngắn độ nhô kim về 1.2–1.4mm, nghiêng thân máy 60°–65° xuôi chiều kéo, giảm 0.6V và tuyệt đối không đi đè đi đè lại nhiều lượt trên một đường nét.</p>
                         </div>
                     `;
                 } else if (symptom === 'shading_streaky') {
                     resultBox.innerHTML = `
-                        <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2">
+                        <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2.5">
                             <div class="flex items-center justify-between font-extrabold text-amber-400">
-                                <span><i class="fa-solid fa-grip-lines"></i> LỖI ĐỔ BÓNG SỌC RÃNH / CHUYỂN SẮC GẮT (CHƯA ĐẠT)</span>
-                                <span>6.0 / 10</span>
+                                <span><i class="fa-solid fa-grip-lines"></i> CHƯA ĐẠT - ĐỔ BÓNG SỌC RÃNH / BẬC SẮC</span>
+                                <span class="px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300 text-xs">6.0 / 10</span>
                             </div>
-                            <p>• <strong>Góc nhìn Art:</strong> Mảng bóng lộ rãnh hoặc bậc sáng–tối chưa mượt do bước chồng lượt (overlap) chưa đủ khít hoặc nhịp vung tay bị giật.</p>
-                            <p>• <strong>Chỉnh thông số ngay:</strong> Chồng mỗi lượt bóng khoảng 40–50% bề rộng đầu kim, hạ nhẹ Volt nếu đánh hạt/chuyển mượt và đi nhiều lớp mỏng thay vì cố ép đậm 1 lượt.</p>
+                            <div class="bg-zinc-950/80 rounded-xl p-2.5 space-y-1.5 text-[11px] border border-zinc-800">
+                                <p>• <strong>Soi kỹ thuật:</strong> Dải trung gian (${metrics.midToneRatio}%) phân tách chưa mịn, lộ vệt rãnh kim do các lượt đánh bóng không chồng khít lên nhau.</p>
+                            </div>
+                            <p>• <strong>Chẩn đoán của Master:</strong> Nhịp vung cổ tay bị gắt ở điểm vào/điểm ra (chưa nhấc bổng hai đầu cung quả lắc) hoặc bước tiến tay quá thưa.</p>
+                            <p>• <strong>Kê đơn chỉnh máy & tay:</strong> Hạ Volt xuống 6.2–6.8V, nghiêng mặt kim Magnum ôm phẳng 45° theo mặt da, chồng mỗi lượt bóng 50% lên lượt trước và phủ nhiều lớp Greywash mỏng.</p>
                         </div>
                     `;
                 } else {
                     resultBox.innerHTML = `
-                        <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2">
+                        <div class="p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 space-y-2.5">
                             <div class="flex items-center justify-between font-extrabold text-amber-400">
-                                <span><i class="fa-solid fa-wave-square"></i> LỖI RUNG TAY / LỆCH NHỊP VOLT - TỐC ĐỘ (CHƯA ĐẠT)</span>
-                                <span>5.8 / 10</span>
+                                <span><i class="fa-solid fa-wave-square"></i> CHƯA ĐẠT - RUNG NÉT / LỆCH NHỊP VOLT - TAY</span>
+                                <span class="px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300 text-xs">5.7 / 10</span>
                             </div>
-                            <p>• <strong>Góc nhìn Art:</strong> Nét gợn sóng, răng cưa hoặc không đồng đều do cổ tay chưa khóa ổn định hoặc tốc độ tay chưa khớp với Volt.</p>
-                            <p>• <strong>Chỉnh thông số ngay:</strong> Căn lại Volt theo tốc độ tay (Volt cao đi tay nhanh hơn, Volt thấp đi tay chậm hơn), khóa cổ tay khi kéo nét dài và điểm tựa tay vững trước khi vào nét.</p>
+                            <div class="bg-zinc-950/80 rounded-xl p-2.5 space-y-1.5 text-[11px] border border-zinc-800">
+                                <p>• <strong>Soi kỹ thuật:</strong> Độ liền mạch đường đi đạt ${metrics.continuityScore}%, xuất hiện gợn răng cưa hoặc đứt hạt mực theo nhịp rung của máy.</p>
+                            </div>
+                            <p>• <strong>Chẩn đoán của Master:</strong> Bạn đang kéo nét bằng khớp ngón tay thay vì khóa cổ tay và kéo bằng cả cánh tay/vai, hoặc lực căng da 3 điểm chưa đủ phẳng.</p>
+                            <p>• <strong>Kê đơn chỉnh máy & tay:</strong> Kéo căng da 3 điểm thật phẳng, khóa cứng khớp cổ tay và ngón tay cầm máy, tì cạnh bàn tay làm điểm trượt và đồng bộ tốc độ tay với mức 7.5–8.0V.</p>
                         </div>
                     `;
                 }
