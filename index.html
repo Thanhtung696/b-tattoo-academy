@@ -2385,6 +2385,7 @@
                 navGrid.className = "max-w-xl mx-auto grid grid-cols-5 gap-1";
                 masterTabBtn.classList.remove('hidden');
                 renderMasterStudentList();
+                syncLiveApprovalAndStudents();
                 const savedKey = localStorage.getItem(GEMINI_API_KEY_STORAGE) || '';
                 document.getElementById('gemini-api-key-input').value = savedKey;
             } else {
@@ -2707,6 +2708,7 @@
             } else if (tabName === 'master') {
                 renderMasterStudentList();
             }
+            syncLiveApprovalAndStudents();
         }
 
         function renderWeekList() {
@@ -3731,6 +3733,84 @@ Trả về JSON thuần túy đúng cấu trúc sau:
             link.click();
         }
 
+
+        // ==========================================
+        // 2C. ĐỒNG BỘ REALTIME CHỜ DUYỆT & DANH SÁCH HỌC VIÊN
+        // ==========================================
+        function syncLiveApprovalAndStudents() {
+            const db = getUsersDB();
+
+            // Cập nhật badge & danh sách học viên nếu đang ở chế độ Master hoặc đang mở tab Master
+            const pendingCount = Object.values(db).filter(u => u.status === 'pending').length;
+            const masterDot = document.getElementById('nav-master-dot');
+            const masterBadge = document.getElementById('master-pending-badge');
+            if (masterDot) masterDot.classList.toggle('hidden', pendingCount === 0);
+            if (masterBadge) masterBadge.textContent = `${pendingCount} chờ duyệt`;
+
+            if (currentUser && currentUser.role === 'master') {
+                const masterView = document.getElementById('view-master');
+                if (masterView && !masterView.classList.contains('hidden')) {
+                    renderMasterStudentList();
+                }
+            }
+
+            // Nếu đang ở màn hình chờ duyệt / bị khóa và được Master duyệt từ tab/cửa sổ khác
+            if (!currentUser && pendingUserIdentifier && db[pendingUserIdentifier]) {
+                const targetUser = db[pendingUserIdentifier];
+                if (targetUser.status === 'approved') {
+                    pendingUserIdentifier = null;
+                    startUserSession(targetUser);
+                } else {
+                    const titleEl = document.getElementById('pending-box-title');
+                    const descEl = document.getElementById('pending-box-desc');
+                    if (titleEl && descEl) {
+                        if (targetUser.status === 'blocked') {
+                            titleEl.textContent = `Tài Khoản (${targetUser.name}) Đã Bị Tạm Khóa`;
+                            descEl.textContent = "Quyền truy cập của bạn đã bị Master khóa. Vui lòng liên hệ thầy Tùng hoặc nhập Mã Cấp Quyền mới để mở lại.";
+                        } else {
+                            titleEl.textContent = `Tài Khoản (${targetUser.name}) Đang Chờ Duyệt`;
+                            descEl.textContent = "Tài khoản đang chờ Master B-Tattoo phê duyệt. Vui lòng liên hệ thầy Tùng để cấp quyền hoặc nhập Mã Cấp Quyền bên dưới.";
+                        }
+                    }
+                }
+            }
+
+            // Nếu học viên đang đăng nhập nhưng bị Master khóa hoặc xóa tài khoản từ tab khác
+            if (currentUser && currentUser.role !== 'master') {
+                const latestSelf = db[currentUser.id];
+                if (!latestSelf) {
+                    logoutUser();
+                } else if (latestSelf.status !== 'approved') {
+                    const prevProgress = Object.assign({}, state);
+                    currentUser = Object.assign({}, latestSelf, { progress: prevProgress });
+                    localStorage.removeItem(SESSION_KEY);
+                    document.getElementById('auth-screen').classList.remove('hidden');
+                    showPendingScreen(currentUser);
+                } else {
+                    currentUser.status = 'approved';
+                    currentUser.name = latestSelf.name;
+                    currentUser.level = latestSelf.level;
+                    updateProfileUI();
+                }
+            }
+        }
+
+        window.addEventListener('storage', (event) => {
+            if (!event.key || event.key === USERS_DB_KEY || event.key === SESSION_KEY || event.key === MASTER_CFG_KEY) {
+                syncLiveApprovalAndStudents();
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                syncLiveApprovalAndStudents();
+            }
+        });
+
+        setInterval(() => {
+            syncLiveApprovalAndStudents();
+        }, 1500);
+
         // Khởi chạy ứng dụng & kiểm tra phiên đăng nhập
         window.addEventListener('DOMContentLoaded', () => {
             const savedSessionId = localStorage.getItem(SESSION_KEY);
@@ -3756,6 +3836,7 @@ Trả về JSON thuần túy đúng cấu trúc sau:
             document.getElementById('sim-technique-guide').innerHTML = techGuides['line'];
             updateSimParams();
             calculateGreywash();
+            syncLiveApprovalAndStudents();
         });
     </script>
 </body>
