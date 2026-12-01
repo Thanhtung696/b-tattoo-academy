@@ -214,7 +214,7 @@
                         <label class="block text-[11px] font-bold text-zinc-400 uppercase mb-1">Tài Khoản Master</label>
                         <div class="relative">
                             <i class="fa-solid fa-crown absolute left-3.5 top-3 text-amber-500 text-xs"></i>
-                            <input type="text" id="master-identifier" required placeholder="Nhập tài khoản admin" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                            <input type="text" id="master-identifier" required placeholder="Nhập email tungtaotau9@gmail.com" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
                         </div>
                     </div>
                     <div>
@@ -225,7 +225,7 @@
                         </div>
                     </div>
                     <p id="master-hint-text" class="text-[11px] text-zinc-400 bg-zinc-950 px-3 py-2 rounded-lg border border-zinc-800/80">
-                        <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i> Mặc định: TK <code class="text-amber-300 font-bold">admin</code> • MK <code class="text-amber-300 font-bold">btattoo999</code>
+                        <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i> Mặc định: TK <code class="text-amber-300 font-bold">tungtaotau9@gmail.com</code> • MK <code class="text-amber-300 font-bold">btattoo999</code>
                     </p>
                     <p id="master-error" class="text-xs text-red-400 hidden"></p>
                     <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-red-600 text-zinc-950 font-extrabold text-sm active:scale-[0.98] transition shadow-lg">
@@ -939,6 +939,47 @@
                     </button>
                 </div>
                 <p id="api-key-feedback" class="text-[11px] hidden"></p>
+            </div>
+
+            <!-- Cấu hình Gửi Thông Báo Gmail Khi Học Sinh Đăng Nhập (Webhook / EmailJS) -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-lg space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-envelope-circle-check"></i> Thông Báo Gmail Khi Học Sinh Đăng Nhập
+                    </h3>
+                    <span class="text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-md">tungtaotau9@gmail.com</span>
+                </div>
+                <p class="text-[11px] text-zinc-400 leading-relaxed">
+                    Cấu hình Webhook URL (Apps Script / Zapier / Make) hoặc EmailJS để bắn thông báo tự động về Gmail khi học sinh đăng nhập thành công. Mọi lượt đăng nhập đều tự lưu vào nhật ký bên dưới.
+                </p>
+                <div class="space-y-2">
+                    <div>
+                        <label class="block text-[10px] font-bold text-zinc-400 uppercase mb-1">Webhook POST URL (Tùy chọn)</label>
+                        <input type="url" id="notify-webhook-url" placeholder="https://script.google.com/macros/s/... hoặc webhook endpoint" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" id="emailjs-service-id" placeholder="EmailJS Service ID" class="bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                        <input type="text" id="emailjs-template-id" placeholder="EmailJS Template ID" class="bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                        <input type="text" id="emailjs-public-key" placeholder="EmailJS Public Key" class="bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <button type="button" onclick="saveLoginNotifyConfig()" class="w-full py-2.5 rounded-xl bg-amber-500 active:bg-amber-600 text-zinc-950 font-extrabold text-xs shadow">
+                        Lưu Cấu Hình Thông Báo Gmail
+                    </button>
+                    <p id="notify-cfg-feedback" class="text-[11px] hidden"></p>
+                </div>
+
+                <!-- Nhật ký đăng nhập học sinh -->
+                <div class="pt-2 border-t border-zinc-800/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-zinc-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-clipboard-list text-emerald-400"></i> Nhật Ký Học Sinh Đăng Nhập (<span id="student-login-logs-count">0</span>)
+                        </span>
+                        <button type="button" onclick="clearStudentLoginLogs()" class="text-[10px] text-zinc-500 hover:text-red-400 font-semibold">Xóa nhật ký</button>
+                    </div>
+                    <div id="student-login-logs-list" class="space-y-1.5 max-h-48 overflow-y-auto text-[11px]">
+                        <p class="text-zinc-500 italic text-center py-2">Chưa có lượt đăng nhập học sinh nào.</p>
+                    </div>
+                </div>
             </div>
 
             <!-- Danh Sách Quản Lý Học Viên -->
@@ -2300,6 +2341,8 @@
         const MASTER_CFG_KEY = 'btattoo_master_cfg_v2';
         const USED_CODES_KEY = 'btattoo_used_codes_v2';
         const GEMINI_API_KEY_STORAGE = 'btattoo_gemini_api_key_v1';
+        const STUDENT_LOGIN_LOGS_KEY = 'btattoo_student_login_logs_v1';
+        const DEFAULT_MASTER_EMAIL = 'tungtaotau9@gmail.com';
         const MASTER_SECRET_SALT = 'BTATTOO_TUNGNguyen_2026_MASTER';
 
         let currentUser = null;
@@ -2335,13 +2378,153 @@
         function getMasterConfig() {
             try {
                 const saved = JSON.parse(localStorage.getItem(MASTER_CFG_KEY));
-                if (saved && saved.username && saved.password) return saved;
+                if (saved && saved.password) {
+                    const currentUserName = (saved.isDefault || !saved.username || saved.username.toLowerCase() === 'admin')
+                        ? DEFAULT_MASTER_EMAIL
+                        : saved.username;
+                    return Object.assign({
+                        notifyEmail: DEFAULT_MASTER_EMAIL,
+                        webhookUrl: '',
+                        emailjsServiceId: '',
+                        emailjsTemplateId: '',
+                        emailjsPublicKey: ''
+                    }, saved, {
+                        username: currentUserName,
+                        notifyEmail: saved.notifyEmail || DEFAULT_MASTER_EMAIL
+                    });
+                }
             } catch {}
             return {
-                username: 'admin',
+                username: DEFAULT_MASTER_EMAIL,
                 password: 'btattoo999',
+                notifyEmail: DEFAULT_MASTER_EMAIL,
+                webhookUrl: '',
+                emailjsServiceId: '',
+                emailjsTemplateId: '',
+                emailjsPublicKey: '',
                 isDefault: true
             };
+        }
+
+        function getStudentLoginLogs() {
+            try {
+                return JSON.parse(localStorage.getItem(STUDENT_LOGIN_LOGS_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveStudentLoginLogs(logs) {
+            localStorage.setItem(STUDENT_LOGIN_LOGS_KEY, JSON.stringify(logs.slice(0, 100)));
+        }
+
+        function renderStudentLoginLogs() {
+            const listEl = document.getElementById('student-login-logs-list');
+            const countEl = document.getElementById('student-login-logs-count');
+            if (!listEl || !countEl) return;
+            const logs = getStudentLoginLogs();
+            countEl.textContent = logs.length;
+            if (logs.length === 0) {
+                listEl.innerHTML = `<p class="text-zinc-500 italic text-center py-2">Chưa có lượt đăng nhập học sinh nào.</p>`;
+                return;
+            }
+            listEl.innerHTML = logs.map(item => `
+                <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold text-white truncate">${item.studentName} <span class="text-amber-400 font-normal">(${item.studentId})</span></div>
+                        <div class="text-[10px] text-zinc-400">${item.loggedAt} • Gửi tới: <span class="text-cyan-300">${item.notifyEmail}</span></div>
+                        <div class="text-[10px] text-zinc-500 mt-0.5">${item.deliveryStatus}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold shrink-0">Login</span>
+                </div>
+            `).join('');
+        }
+
+        function clearStudentLoginLogs() {
+            localStorage.removeItem(STUDENT_LOGIN_LOGS_KEY);
+            renderStudentLoginLogs();
+        }
+
+        function saveLoginNotifyConfig() {
+            const cfg = getMasterConfig();
+            cfg.webhookUrl = document.getElementById('notify-webhook-url').value.trim();
+            cfg.emailjsServiceId = document.getElementById('emailjs-service-id').value.trim();
+            cfg.emailjsTemplateId = document.getElementById('emailjs-template-id').value.trim();
+            cfg.emailjsPublicKey = document.getElementById('emailjs-public-key').value.trim();
+            cfg.notifyEmail = cfg.notifyEmail || DEFAULT_MASTER_EMAIL;
+            saveMasterConfig(cfg);
+
+            const fb = document.getElementById('notify-cfg-feedback');
+            fb.className = "text-[11px] text-emerald-400 font-semibold";
+            fb.textContent = `Đã lưu cấu hình thông báo về ${cfg.notifyEmail}!`;
+            fb.classList.remove('hidden');
+        }
+
+        function notifyAdminStudentLogin(student) {
+            if (!student) return;
+            const cfg = getMasterConfig();
+            const targetEmail = cfg.notifyEmail || DEFAULT_MASTER_EMAIL;
+            const loggedAt = new Date().toLocaleString('vi-VN', { hour12: false });
+            const payload = {
+                event: 'student_login',
+                to_email: targetEmail,
+                notifyEmail: targetEmail,
+                student_id: student.id || '',
+                student_name: student.name || 'Học viên',
+                student_level: student.level || '',
+                logged_at: loggedAt,
+                app: 'B-Tattoo Academy'
+            };
+
+            const logs = getStudentLoginLogs();
+            const logEntry = {
+                studentId: payload.student_id,
+                studentName: payload.student_name,
+                loggedAt,
+                notifyEmail: targetEmail,
+                deliveryStatus: 'Đã lưu nhật ký cục bộ'
+            };
+            logs.unshift(logEntry);
+            saveStudentLoginLogs(logs);
+            renderStudentLoginLogs();
+
+            const updateLogStatus = (msg) => {
+                const latest = getStudentLoginLogs();
+                if (latest[0] && latest[0].loggedAt === loggedAt && latest[0].studentId === payload.student_id) {
+                    latest[0].deliveryStatus = msg;
+                    saveStudentLoginLogs(latest);
+                    renderStudentLoginLogs();
+                }
+            };
+
+            if (cfg.webhookUrl) {
+                fetch(cfg.webhookUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).then(() => {
+                    updateLogStatus('Đã gửi HTTP POST tới Webhook');
+                }).catch(() => {
+                    updateLogStatus('Lỗi gửi Webhook (đã lưu nhật ký)');
+                });
+            }
+
+            if (cfg.emailjsServiceId && cfg.emailjsTemplateId && cfg.emailjsPublicKey) {
+                fetch('https://api.emailjs.com/api/v1.0/email/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        service_id: cfg.emailjsServiceId,
+                        template_id: cfg.emailjsTemplateId,
+                        user_id: cfg.emailjsPublicKey,
+                        template_params: payload
+                    })
+                }).then(res => {
+                    updateLogStatus(res.ok ? 'Đã gửi thông báo qua EmailJS' : 'EmailJS phản hồi lỗi (đã lưu nhật ký)');
+                }).catch(() => {
+                    updateLogStatus('Lỗi gửi EmailJS (đã lưu nhật ký)');
+                });
+            }
         }
 
         function saveMasterConfig(cfg) {
@@ -2568,7 +2751,7 @@
             saveUsersDB(db);
 
             if (initialStatus === 'approved') {
-                startUserSession(newUser);
+                startUserSession(newUser, { isFreshLogin: true });
             } else {
                 showPendingScreen(newUser);
             }
@@ -2599,7 +2782,7 @@
                 return;
             }
 
-            startUserSession(user);
+            startUserSession(user, { isFreshLogin: true });
         }
 
         function handleActivatePendingUser(e) {
@@ -2625,7 +2808,7 @@
             user.status = 'approved';
             db[user.id] = user;
             saveUsersDB(db);
-            startUserSession(user);
+            startUserSession(user, { isFreshLogin: true });
         }
 
         async function handleMasterLogin(e) {
@@ -2654,10 +2837,14 @@
                 progress: JSON.parse(localStorage.getItem('btattoo_master_progress_v2') || '{"currentWeek":1,"currentQIndex":0,"completedWeeks":[],"penalizedWeeks":{},"readSections":{}}')
             };
 
-            startUserSession(masterSessionUser);
+            startUserSession(masterSessionUser, { isFreshLogin: true });
         }
 
-        function startUserSession(user) {
+        function startUserSession(user, options = {}) {
+            const isFreshLogin = !!options.isFreshLogin;
+            const preserveCurrentView = !!options.preserveCurrentView;
+            const wasActiveSession = !!currentUser && currentUser.id === user.id;
+
             currentUser = user;
             localStorage.setItem(SESSION_KEY, user.id);
             state = Object.assign({
@@ -2671,15 +2858,24 @@
             if (!state.readSections) state.readSections = {};
             if (!Array.isArray(state.fakeskinHistory)) state.fakeskinHistory = [];
 
+            if (isFreshLogin && user.role === 'student') {
+                notifyAdminStudentLogin(user);
+            }
+
             const navGrid = document.getElementById('bottom-nav-grid');
             const masterTabBtn = document.getElementById('tab-master');
             if (user.role === 'master') {
                 navGrid.className = "max-w-xl mx-auto grid grid-cols-6 gap-0.5";
                 masterTabBtn.classList.remove('hidden');
                 renderMasterStudentList();
-                syncLiveApprovalAndStudents();
+                renderStudentLoginLogs();
                 const savedKey = localStorage.getItem(GEMINI_API_KEY_STORAGE) || '';
                 document.getElementById('gemini-api-key-input').value = savedKey;
+                const masterCfg = getMasterConfig();
+                document.getElementById('notify-webhook-url').value = masterCfg.webhookUrl || '';
+                document.getElementById('emailjs-service-id').value = masterCfg.emailjsServiceId || '';
+                document.getElementById('emailjs-template-id').value = masterCfg.emailjsTemplateId || '';
+                document.getElementById('emailjs-public-key').value = masterCfg.emailjsPublicKey || '';
             } else {
                 navGrid.className = "max-w-xl mx-auto grid grid-cols-5 gap-0.5";
                 masterTabBtn.classList.add('hidden');
@@ -2691,10 +2887,12 @@
             renderWeekList();
             selectWeek(state.currentWeek || 1, false);
 
-            if (user.role === 'master') {
-                switchTab('master');
-            } else {
-                switchTab('curriculum');
+            if (!preserveCurrentView && !wasActiveSession) {
+                if (user.role === 'master') {
+                    switchTab('master');
+                } else {
+                    switchTab('curriculum');
+                }
             }
         }
 
@@ -4213,7 +4411,7 @@ Trả về JSON thuần túy đúng cấu trúc sau:
                 const targetUser = db[pendingUserIdentifier];
                 if (targetUser.status === 'approved') {
                     pendingUserIdentifier = null;
-                    startUserSession(targetUser);
+                    startUserSession(targetUser, { isFreshLogin: true });
                 } else {
                     const titleEl = document.getElementById('pending-box-title');
                     const descEl = document.getElementById('pending-box-desc');
@@ -4241,10 +4439,7 @@ Trả về JSON thuần túy đúng cấu trúc sau:
                     document.getElementById('auth-screen').classList.remove('hidden');
                     showPendingScreen(currentUser);
                 } else {
-                    currentUser.status = 'approved';
-                    currentUser.name = latestSelf.name;
-                    currentUser.level = latestSelf.level;
-                    updateProfileUI();
+                    startUserSession(Object.assign({}, latestSelf, { progress: state }), { preserveCurrentView: true });
                 }
             }
         }
