@@ -111,7 +111,7 @@
 
             <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-2xl">
                 <!-- Tabs chuyển Đăng nhập / Đăng ký / Master Admin -->
-                <div class="grid grid-cols-3 gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-800 mb-5">
+                <div id="auth-mode-tabs" class="grid grid-cols-3 gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-800 mb-5">
                     <button id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-[11px] font-bold bg-amber-500 text-zinc-950 transition">
                         Học Viên
                     </button>
@@ -1044,7 +1044,7 @@
     <script>
         function safeGetItem(key) {
             try {
-                return safeGetItem(key);
+                return localStorage.getItem(key);
             } catch {
                 return null;
             }
@@ -1052,7 +1052,7 @@
 
         function safeRemoveItem(key) {
             try {
-                safeRemoveItem(key);
+                localStorage.removeItem(key);
             } catch {}
         }
 
@@ -2048,6 +2048,7 @@
         const USERS_DB_KEY = 'btattoo_users_db_v2';
         const SESSION_KEY = 'btattoo_current_session_v2';
         const MASTER_CFG_KEY = 'btattoo_master_cfg_v2';
+        const MASTER_LOGIN_HIDDEN_KEY = 'btattoo_master_login_hidden_v1';
         const USED_CODES_KEY = 'btattoo_used_codes_v2';
         const GEMINI_API_KEY_STORAGE = 'btattoo_gemini_api_key_v1';
         const STUDENT_LOGIN_LOGS_KEY = 'btattoo_student_login_logs_v1';
@@ -2363,7 +2364,43 @@
             document.getElementById('copy-btn-text').textContent = 'Đã Copy!';
         }
 
+        function isMasterLoginHidden() {
+            return safeGetItem(MASTER_LOGIN_HIDDEN_KEY) === '1';
+        }
+
+        function setMasterLoginHidden(hidden) {
+            if (hidden) {
+                safeStorageSet(MASTER_LOGIN_HIDDEN_KEY, '1', pruneOldDataForQuota);
+            } else {
+                safeRemoveItem(MASTER_LOGIN_HIDDEN_KEY);
+            }
+            applyMasterLoginVisibility();
+        }
+
+        function applyMasterLoginVisibility() {
+            const hidden = isMasterLoginHidden();
+            const masterTab = document.getElementById('auth-tab-master');
+            const masterForm = document.getElementById('master-login-form');
+            const tabsGrid = document.getElementById('auth-mode-tabs');
+
+            if (masterTab) {
+                masterTab.classList.toggle('hidden', hidden);
+            }
+            if (tabsGrid) {
+                tabsGrid.classList.toggle('grid-cols-3', !hidden);
+                tabsGrid.classList.toggle('grid-cols-2', hidden);
+            }
+            if (hidden && masterForm) {
+                masterForm.classList.add('hidden');
+            }
+        }
+
         function switchAuthMode(mode) {
+            applyMasterLoginVisibility();
+            if (mode === 'master' && isMasterLoginHidden()) {
+                mode = 'login';
+            }
+
             const loginForm = document.getElementById('login-form');
             const regForm = document.getElementById('register-form');
             const masterForm = document.getElementById('master-login-form');
@@ -2385,7 +2422,7 @@
             const inactiveClass = "py-2 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-zinc-200 transition flex items-center justify-center gap-1";
             tabLogin.className = inactiveClass;
             tabReg.className = inactiveClass;
-            tabMaster.className = inactiveClass;
+            if (tabMaster) tabMaster.className = inactiveClass;
 
             if (mode === 'login') {
                 loginForm.classList.remove('hidden');
@@ -2395,7 +2432,9 @@
                 tabReg.className = "py-2 rounded-lg text-[11px] font-bold bg-emerald-500 text-zinc-950 transition";
             } else if (mode === 'master') {
                 masterForm.classList.remove('hidden');
-                tabMaster.className = "py-2 rounded-lg text-[11px] font-bold bg-gradient-to-r from-amber-500 to-red-600 text-zinc-950 transition flex items-center justify-center gap-1";
+                if (tabMaster) {
+                    tabMaster.className = "py-2 rounded-lg text-[11px] font-bold bg-gradient-to-r from-amber-500 to-red-600 text-zinc-950 transition flex items-center justify-center gap-1";
+                }
                 const cfg = getMasterConfig();
                 document.getElementById('master-hint-text').style.display = cfg.isDefault ? 'block' : 'none';
             }
@@ -2619,6 +2658,7 @@
             const navGrid = document.getElementById('bottom-nav-grid');
             const masterTabBtn = document.getElementById('tab-master');
             if (user.role === 'master') {
+                setMasterLoginHidden(true);
                 navGrid.className = "max-w-xl mx-auto grid grid-cols-6 gap-0.5";
                 masterTabBtn.classList.remove('hidden');
                 renderMasterStudentList();
@@ -2668,6 +2708,7 @@
         function logoutUser() {
             safeRemoveItem(SESSION_KEY);
             currentUser = null;
+            setMasterLoginHidden(false);
             document.getElementById('auth-screen').classList.remove('hidden');
             switchAuthMode('login');
         }
@@ -4681,6 +4722,7 @@ Trả về JSON thuần túy đúng cấu trúc sau:
         // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             const sessionId = safeGetItem(SESSION_KEY);
+            applyMasterLoginVisibility();
             if (sessionId === '__MASTER_ADMIN__') {
                 const masterProgress = safeJsonParse(safeGetItem('btattoo_master_progress_v2'), {
                     currentWeek: 1, currentQIndex: 0, completedWeeks: [], penalizedWeeks: {}, readSections: {}, fakeskinHistory: []
