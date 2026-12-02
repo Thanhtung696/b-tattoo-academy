@@ -2379,19 +2379,36 @@
 
         function applyMasterLoginVisibility() {
             const hidden = isMasterLoginHidden();
+            const isMasterSession = !!(currentUser && currentUser.role === 'master');
+
             const masterTab = document.getElementById('auth-tab-master');
             const masterForm = document.getElementById('master-login-form');
             const tabsGrid = document.getElementById('auth-mode-tabs');
 
             if (masterTab) {
-                masterTab.classList.toggle('hidden', hidden);
+                masterTab.classList.toggle('hidden', hidden || isMasterSession);
             }
             if (tabsGrid) {
-                tabsGrid.classList.toggle('grid-cols-3', !hidden);
-                tabsGrid.classList.toggle('grid-cols-2', hidden);
+                const showMasterTab = !(hidden || isMasterSession);
+                tabsGrid.classList.toggle('grid-cols-3', showMasterTab);
+                tabsGrid.classList.toggle('grid-cols-2', !showMasterTab);
             }
-            if (hidden && masterForm) {
+            if ((hidden || isMasterSession) && masterForm) {
                 masterForm.classList.add('hidden');
+            }
+
+            const navGrid = document.getElementById('bottom-nav-grid');
+            const masterTabBtn = document.getElementById('tab-master');
+            const masterView = document.getElementById('view-master');
+
+            if (masterTabBtn) {
+                masterTabBtn.classList.toggle('hidden', isMasterSession);
+            }
+            if (isMasterSession && masterView && !masterView.classList.contains('hidden')) {
+                switchTab('curriculum');
+            }
+            if (navGrid) {
+                navGrid.className = "max-w-xl mx-auto grid grid-cols-5 gap-0.5";
             }
         }
 
@@ -2655,6 +2672,54 @@
                 notifyAdminStudentLogin(user);
             }
 
+            if (user.role === 'master') {
+                setMasterLoginHidden(true);
+                renderMasterStudentList();
+                renderStudentLoginLogs();
+                const savedKey = safeGetItem(GEMINI_API_KEY_STORAGE) || '';
+                document.getElementById('gemini-api-key-input').value = savedKey;
+                const masterCfg = getMasterConfig();
+                document.getElementById('master-notify-email-badge').textContent = masterCfg.notifyEmail || DEFAULT_MASTER_EMAIL;
+                document.getElementById('notify-webhook-url').value = masterCfg.webhookUrl || '';
+                document.getElementById('emailjs-service-id').value = masterCfg.emailjsServiceId || '';
+                document.getElementById('emailjs-template-id').value = masterCfg.emailjsTemplateId || '';
+                document.getElementById('emailjs-public-key').value = masterCfg.emailjsPublicKey || '';
+            }
+
+            applyMasterLoginVisibility();
+            document.getElementById('auth-screen').classList.add('hidden');
+            updateAIModeBadge();
+            updateProfileUI();
+            renderWeekList();
+            selectWeek(state.currentWeek || 1, false);
+
+            if (!preserveCurrentView && !wasActiveSession) {
+                switchTab('curriculum');
+            }
+        }) {
+            const isFreshLogin = !!options.isFreshLogin;
+            const preserveCurrentView = !!options.preserveCurrentView;
+            const wasActiveSession = !!currentUser && currentUser.id === user.id;
+
+            currentUser = user;
+            safeStorageSet(SESSION_KEY, user.id, pruneOldDataForQuota);
+            state = Object.assign({
+                currentWeek: 1,
+                currentQIndex: 0,
+                completedWeeks: [],
+                penalizedWeeks: {},
+                readSections: {},
+                fakeskinHistory: []
+            }, user.progress || {});
+            if (!state.readSections) state.readSections = {};
+            if (!Array.isArray(state.fakeskinHistory)) state.fakeskinHistory = [];
+            if (!Array.isArray(state.completedWeeks)) state.completedWeeks = [];
+            if (!state.penalizedWeeks || typeof state.penalizedWeeks !== 'object') state.penalizedWeeks = {};
+
+            if (isFreshLogin && user.role === 'student') {
+                notifyAdminStudentLogin(user);
+            }
+
             const navGrid = document.getElementById('bottom-nav-grid');
             const masterTabBtn = document.getElementById('tab-master');
             if (user.role === 'master') {
@@ -2709,6 +2774,7 @@
             safeRemoveItem(SESSION_KEY);
             currentUser = null;
             setMasterLoginHidden(false);
+            applyMasterLoginVisibility();
             document.getElementById('auth-screen').classList.remove('hidden');
             switchAuthMode('login');
         }
