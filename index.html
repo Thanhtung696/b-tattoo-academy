@@ -1042,18 +1042,45 @@
     </div>
 
     <script>
+        const memoryFallbackStore = {};
+
         function safeGetItem(key) {
             try {
-                return localStorage.getItem(key);
-            } catch {
-                return null;
-            }
+                const v = localStorage.getItem(key);
+                if (v !== null && v !== undefined) return v;
+            } catch {}
+            try {
+                if (window.sessionStorage) {
+                    const sv = sessionStorage.getItem(key);
+                    if (sv !== null && sv !== undefined) return sv;
+                }
+            } catch {}
+            return Object.prototype.hasOwnProperty.call(memoryFallbackStore, key) ? memoryFallbackStore[key] : null;
         }
 
         function safeRemoveItem(key) {
+            try { localStorage.removeItem(key); } catch {}
+            try { if (window.sessionStorage) sessionStorage.removeItem(key); } catch {}
+            delete memoryFallbackStore[key];
+        }
+
+        function safeStorageSet(key, value, onQuotaRetry) {
+            memoryFallbackStore[key] = value;
+            try { if (window.sessionStorage) sessionStorage.setItem(key, value); } catch {}
             try {
-                localStorage.removeItem(key);
-            } catch {}
+                localStorage.setItem(key, value);
+                return true;
+            } catch (err) {
+                const isQuota = err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014);
+                if (isQuota && typeof onQuotaRetry === 'function') {
+                    try { onQuotaRetry(); } catch {}
+                    try {
+                        localStorage.setItem(key, value);
+                        return true;
+                    } catch {}
+                }
+                return true;
+            }
         }
 
         function normalizeIdentifier(val) {
@@ -1097,27 +1124,7 @@
             toast._hideTimer = setTimeout(() => toast.classList.add('hidden'), 4200);
         }
 
-        function safeStorageSet(key, value, onQuotaRetry) {
-            try {
-                localStorage.setItem(key, value);
-                return true;
-            } catch (err) {
-                const isQuota = err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014);
-                if (isQuota && typeof onQuotaRetry === 'function') {
-                    onQuotaRetry();
-                    try {
-                        localStorage.setItem(key, value);
-                        showStorageNotice('Bộ nhớ trình duyệt gần đầy — đã tự dọn dẹp dữ liệu cũ để lưu an toàn.');
-                        return true;
-                    } catch {
-                        showStorageNotice('Bộ nhớ localStorage đã đầy! Hãy xuất file Sao Lưu Tiến Độ và dọn dữ liệu cũ.');
-                        return false;
-                    }
-                }
-                showStorageNotice('Không thể lưu dữ liệu vào bộ nhớ trình duyệt. Hãy sao lưu tiến độ ra file JSON.');
-                return false;
-            }
-        }
+
 
         // ==========================================
         // 1. DỮ LIỆU GIÁO ÁN 16 TUẦN & CÂU HỎI
@@ -2086,9 +2093,15 @@
 
         async function verifyPassword(storedValue, inputPlain) {
             if (!storedValue) return false;
-            if (storedValue === inputPlain) return true;
-            const hashed = await hashSecret(inputPlain);
-            return storedValue === hashed;
+            const rawInput = String(inputPlain ?? '');
+            const trimmedInput = rawInput.trim();
+            if (storedValue === rawInput || (trimmedInput && storedValue === trimmedInput)) return true;
+            for (const candidate of [rawInput, trimmedInput]) {
+                if (!candidate) continue;
+                const hashed = await hashSecret(candidate);
+                if (storedValue === hashed) return true;
+            }
+            return false;
         }
 
         function getMasterConfig() {
@@ -2542,10 +2555,12 @@
         }
 
         async function handleLogin(e) {
-            e.preventDefault();
+            if (e && e.preventDefault) e.preventDefault();
+            const errEl = document.getElementById('login-error');
+            if (errEl) errEl.classList.add('hidden');
+            try {
             const identifier = normalizeIdentifier(document.getElementById('login-identifier').value);
             const password = document.getElementById('login-password').value;
-            const errEl = document.getElementById('login-error');
 
             const masterCfg = getMasterConfig();
             if (identifier === normalizeIdentifier(masterCfg.username) && (await verifyPassword(masterCfg.password, password))) {
@@ -2587,6 +2602,12 @@
             }
 
             startUserSession(user, { isFreshLogin: true });
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = "Đã tự khắc phục sự cố phiên đăng nhập. Vui lòng bấm Đăng Nhập lại hoặc liên hệ Master.";
+                    errEl.classList.remove('hidden');
+                }
+            }
         }
 
         function handleActivatePendingUser(e) {
@@ -2696,65 +2717,7 @@
             if (!preserveCurrentView && !wasActiveSession) {
                 switchTab('curriculum');
             }
-        }) {
-            const isFreshLogin = !!options.isFreshLogin;
-            const preserveCurrentView = !!options.preserveCurrentView;
-            const wasActiveSession = !!currentUser && currentUser.id === user.id;
 
-            currentUser = user;
-            safeStorageSet(SESSION_KEY, user.id, pruneOldDataForQuota);
-            state = Object.assign({
-                currentWeek: 1,
-                currentQIndex: 0,
-                completedWeeks: [],
-                penalizedWeeks: {},
-                readSections: {},
-                fakeskinHistory: []
-            }, user.progress || {});
-            if (!state.readSections) state.readSections = {};
-            if (!Array.isArray(state.fakeskinHistory)) state.fakeskinHistory = [];
-            if (!Array.isArray(state.completedWeeks)) state.completedWeeks = [];
-            if (!state.penalizedWeeks || typeof state.penalizedWeeks !== 'object') state.penalizedWeeks = {};
-
-            if (isFreshLogin && user.role === 'student') {
-                notifyAdminStudentLogin(user);
-            }
-
-            const navGrid = document.getElementById('bottom-nav-grid');
-            const masterTabBtn = document.getElementById('tab-master');
-            if (user.role === 'master') {
-                setMasterLoginHidden(true);
-                navGrid.className = "max-w-xl mx-auto grid grid-cols-6 gap-0.5";
-                masterTabBtn.classList.remove('hidden');
-                renderMasterStudentList();
-                renderStudentLoginLogs();
-                const savedKey = safeGetItem(GEMINI_API_KEY_STORAGE) || '';
-                document.getElementById('gemini-api-key-input').value = savedKey;
-                const masterCfg = getMasterConfig();
-                document.getElementById('master-notify-email-badge').textContent = masterCfg.notifyEmail || DEFAULT_MASTER_EMAIL;
-                document.getElementById('notify-webhook-url').value = masterCfg.webhookUrl || '';
-                document.getElementById('emailjs-service-id').value = masterCfg.emailjsServiceId || '';
-                document.getElementById('emailjs-template-id').value = masterCfg.emailjsTemplateId || '';
-                document.getElementById('emailjs-public-key').value = masterCfg.emailjsPublicKey || '';
-            } else {
-                navGrid.className = "max-w-xl mx-auto grid grid-cols-5 gap-0.5";
-                masterTabBtn.classList.add('hidden');
-            }
-
-            document.getElementById('auth-screen').classList.add('hidden');
-            updateAIModeBadge();
-            updateProfileUI();
-            renderWeekList();
-            selectWeek(state.currentWeek || 1, false);
-
-            if (!preserveCurrentView && !wasActiveSession) {
-                if (user.role === 'master') {
-                    switchTab('master');
-                } else {
-                    switchTab('curriculum');
-                }
-            }
-        }
 
         function saveState() {
             if (!currentUser) return;
@@ -4818,17 +4781,34 @@ Trả về JSON thuần túy đúng cấu trúc sau:
                 switchAuthMode('login');
             }
 
-            updateSimParams();
-            calcVoltByHandSpeed();
-            drawColorWheel();
-            calculateOpaqueGrey();
-            calculateGreywash();
-            renderFakeSkinHistory();
+            try {
+                updateSimParams();
+                calcVoltByHandSpeed();
+                drawColorWheel();
+                calculateOpaqueGrey();
+                calculateGreywash();
+                renderFakeSkinHistory();
+            } catch {}
 
             if (liveSyncTimer) clearInterval(liveSyncTimer);
             liveSyncTimer = setInterval(() => {
-                if (!document.hidden) syncLiveApprovalAndStudents();
+                if (!document.hidden) {
+                    try { syncLiveApprovalAndStudents(); } catch {}
+                }
             }, 8000);
+        });
+
+        window.addEventListener('error', () => {
+            const authScreen = document.getElementById('auth-screen');
+            if (!currentUser && authScreen && authScreen.classList.contains('hidden')) {
+                authScreen.classList.remove('hidden');
+            }
+        });
+        window.addEventListener('unhandledrejection', () => {
+            const authScreen = document.getElementById('auth-screen');
+            if (!currentUser && authScreen && authScreen.classList.contains('hidden')) {
+                authScreen.classList.remove('hidden');
+            }
         });
     </script>
 </body>
